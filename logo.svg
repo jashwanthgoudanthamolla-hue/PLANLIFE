@@ -1,83 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="512" height="512" shape-rendering="crispEdges">
-  <!-- Background Obsidian Pixel Canvas -->
-  <rect width="32" height="32" fill="#0b0c10"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <!-- Origami Left & Right Ears (Transparent Silhouette, Dual-Tone Facets for Dark & Light Mode Clarity) -->
+  <polygon points="10,22 14,7 27,13" fill="#181c24" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="54,22 50,7 37,13" fill="#181c24" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="14,19 16,11 23,14" fill="#334155"/>
+  <polygon points="50,19 48,11 41,14" fill="#334155"/>
 
-  <!-- Subtle Outer Pixel Frame Corner Ticks -->
-  <rect x="2" y="2" width="3" height="1" fill="#38bdf8" opacity="0.6"/>
-  <rect x="2" y="2" width="1" height="3" fill="#38bdf8" opacity="0.6"/>
-  <rect x="27" y="2" width="3" height="1" fill="#a855f7" opacity="0.6"/>
-  <rect x="29" y="2" width="1" height="3" fill="#a855f7" opacity="0.6"/>
-  <rect x="2" y="29" width="3" height="1" fill="#38bdf8" opacity="0.6"/>
-  <rect x="2" y="27" width="1" height="3" fill="#38bdf8" opacity="0.6"/>
-  <rect x="27" y="29" width="3" height="1" fill="#10b981" opacity="0.6"/>
-  <rect x="29" y="27" width="1" height="3" fill="#10b981" opacity="0.6"/>
+  <!-- Origami Faceted Panda Head Silhouette -->
+  <polygon points="32,12 52,21 56,39 45,54 19,54 8,39 12,21" fill="#ffffff" stroke="#181c24" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="32,12 12,21 8,39 19,54 32,54" fill="#f8fafc"/>
+  <polygon points="56,39 45,54 32,54 44,44" fill="#e2e8f0"/>
+  <polygon points="32,12 43,24 32,27 21,24" fill="#f1f5f9"/>
 
-  <!-- Left Panda Ear (Pixel Stepped Block with Cyan Highlight) -->
-  <rect x="6" y="4" width="5" height="1" fill="#38bdf8"/>
-  <rect x="5" y="5" width="7" height="1" fill="#38bdf8"/>
-  <rect x="4" y="6" width="8" height="4" fill="#1e2436"/>
-  <rect x="4" y="6" width="1" height="4" fill="#38bdf8"/>
-  <rect x="5" y="5" width="2" height="1" fill="#38bdf8"/>
-  <rect x="6" y="7" width="3" height="2" fill="#0b0c10"/>
+  <!-- Angular Obsidian Eye Patches -->
+  <polygon points="16,30 27,28 28,39 18,41" fill="#181c24"/>
+  <polygon points="48,30 37,28 36,39 46,41" fill="#181c24"/>
 
-  <!-- Right Panda Ear (Pixel Stepped Block with Violet Highlight) -->
-  <rect x="21" y="4" width="5" height="1" fill="#a855f7"/>
-  <rect x="20" y="5" width="7" height="1" fill="#a855f7"/>
-  <rect x="20" y="6" width="8" height="4" fill="#1e2436"/>
-  <rect x="27" y="6" width="1" height="4" fill="#a855f7"/>
-  <rect x="25" y="5" width="2" height="1" fill="#a855f7"/>
-  <rect x="23" y="7" width="3" height="2" fill="#0b0c10"/>
+  <!-- Glowing Emerald Diamond Irises -->
+  <polygon points="22,32 25,35 22,38 19,35" fill="#10b981"/>
+  <polygon points="42,32 45,35 42,38 39,35" fill="#10b981"/>
+  <polygon points="22,33.3 23.4,34.7 22,36 20.6,34.7" fill="#ecfdf5"/>
+  <polygon points="42,33.3 43.4,34.7 42,36 40.6,34.7" fill="#ecfdf5"/>
 
-  <!-- Panda Head Outline (Dark Stepped Pixel Border) -->
-  <rect x="10" y="7" width="12" height="1" fill="#2d3448"/>
-  <rect x="8" y="8" width="16" height="1" fill="#2d3448"/>
-  <rect x="6" y="9" width="20" height="15" fill="#2d3448"/>
-  <rect x="5" y="11" width="22" height="11" fill="#2d3448"/>
-  <rect x="7" y="24" width="18" height="2" fill="#2d3448"/>
-  <rect x="10" y="26" width="12" height="1" fill="#2d3448"/>
+  <!-- Origami Nose & Subtle Mouth Ridge -->
+  <polygon points="28,42 36,42 32,47" fill="#181c24"/>
+  <polyline points="27,48 32,50.5 37,48" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Panda Face Inner Light Ivory Fill -->
-  <rect x="10" y="8" width="12" height="1" fill="#f8fafc"/>
-  <rect x="8" y="9" width="16" height="1" fill="#f8fafc"/>
-  <rect x="7" y="10" width="18" height="13" fill="#f8fafc"/>
-  <rect x="6" y="12" width="20" height="10" fill="#f8fafc"/>
-  <rect x="8" y="23" width="16" height="2" fill="#e2e8f0"/>
-  <rect x="10" y="25" width="12" height="1" fill="#cbd5e1"/>
-
-  <!-- Lower Chin Pixel Shading -->
-  <rect x="7" y="22" width="18" height="1" fill="#e2e8f0"/>
-  <rect x="6" y="21" width="1" height="1" fill="#cbd5e1"/>
-  <rect x="25" y="21" width="1" height="1" fill="#cbd5e1"/>
-
-  <!-- Forehead Focus Pixel Gem -->
-  <rect x="15" y="9" width="2" height="1" fill="#6366f1"/>
-  <rect x="14" y="10" width="4" height="1" fill="#38bdf8"/>
-  <rect x="15" y="11" width="2" height="1" fill="#6366f1"/>
-
-  <!-- Left Eye Patch (Pixel Mask) -->
-  <rect x="9" y="13" width="4" height="1" fill="#111318"/>
-  <rect x="8" y="14" width="6" height="4" fill="#111318"/>
-  <rect x="9" y="18" width="4" height="1" fill="#111318"/>
-  <!-- Left Cyan Pixel Eye -->
-  <rect x="10" y="15" width="2" height="2" fill="#38bdf8"/>
-  <rect x="11" y="15" width="1" height="1" fill="#ffffff"/>
-
-  <!-- Right Eye Patch (Pixel Mask) -->
-  <rect x="19" y="13" width="4" height="1" fill="#111318"/>
-  <rect x="18" y="14" width="6" height="4" fill="#111318"/>
-  <rect x="19" y="18" width="4" height="1" fill="#111318"/>
-  <!-- Right Cyan Pixel Eye -->
-  <rect x="20" y="15" width="2" height="2" fill="#38bdf8"/>
-  <rect x="20" y="15" width="1" height="1" fill="#ffffff"/>
-
-  <!-- Rosy / Emerald Pixel Cheeks Subtle Accent -->
-  <rect x="7" y="19" width="2" height="1" fill="#818cf8" opacity="0.65"/>
-  <rect x="23" y="19" width="2" height="1" fill="#818cf8" opacity="0.65"/>
-
-  <!-- Pixel Nose & Minimal Executive Mouth -->
-  <rect x="14" y="19" width="4" height="1" fill="#111318"/>
-  <rect x="15" y="20" width="2" height="1" fill="#111318"/>
-  <rect x="15" y="21" width="2" height="1" fill="#38bdf8"/>
-  <rect x="13" y="22" width="2" height="1" fill="#475569"/>
-  <rect x="17" y="22" width="2" height="1" fill="#475569"/>
+  <!-- Fresh Emerald Bamboo Leaf Accent -->
+  <polygon points="46,49 59,41 55,54" fill="#10b981" stroke="#065f46" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="47.5" y1="49.5" x2="55.5" y2="44.5" stroke="#a7f3d0" stroke-width="1.3" stroke-linecap="round"/>
 </svg>

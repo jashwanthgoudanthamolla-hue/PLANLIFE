@@ -4369,16 +4369,15 @@ body.widget-dashboard #tab-dashboard {
 .workspace-brand-logo,
 .mobile-brand-avatar {
   border-radius: 0px !important;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  border: 2px solid var(--border-color);
-  box-shadow: 2px 2px 0px var(--pixel-shadow);
-  background: #0b0c10;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  object-fit: contain;
 }
 
 .workspace-brand-logo {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
 }
 
 .surplus-large-figure,
