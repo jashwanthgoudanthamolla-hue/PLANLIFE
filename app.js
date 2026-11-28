@@ -1035,11 +1035,29 @@ class DayPlannerController {
       this.saveBlockFromModal();
     });
 
-    // SVG Clock Click & Drag Interaction
+    // SVG Clock Click & Drag Interaction (Mouse & Mobile Touch)
     if (this.svg) {
       this.svg.addEventListener('mousedown', (e) => this.onClockMouseDown(e));
       window.addEventListener('mousemove', (e) => this.onClockMouseMove(e));
       window.addEventListener('mouseup', (e) => this.onClockMouseUp(e));
+
+      this.svg.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) {
+          e.preventDefault();
+          this.onClockMouseDown(e);
+        }
+      }, { passive: false });
+      window.addEventListener('touchmove', (e) => {
+        if (this.app.clockDrag.isDragging) {
+          e.preventDefault();
+          this.onClockMouseMove(e);
+        }
+      }, { passive: false });
+      window.addEventListener('touchend', (e) => {
+        if (this.app.clockDrag.isDragging) {
+          this.onClockMouseUp(e);
+        }
+      });
     }
   }
 
@@ -1285,11 +1303,14 @@ class DayPlannerController {
     }
   }
 
-  // Drag interaction on SVG clock
+  // Drag interaction on SVG clock (Mouse & Mobile Touch)
   getMouseAngle(e) {
     const rect = this.svg.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    const touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+    const clientX = touch ? touch.clientX : e.clientX;
+    const clientY = touch ? touch.clientY : e.clientY;
+    const mouseX = clientX - rect.left;
+    const mouseY = clientY - rect.top;
     // Map to SVG coordinate space 0-500
     const svgX = (mouseX / rect.width) * 500;
     const svgY = (mouseY / rect.height) * 500;
