@@ -2752,10 +2752,15 @@ body.theme-dark .streak-count-badge {
 .day-pill-emoji {
   font-size: 15px;
   line-height: 1;
-  min-height: 16px;
+  min-height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.day-pill-emoji svg {
+  width: 18px;
+  height: 18px;
 }
 
 .day-pill-dot {
@@ -2815,8 +2820,17 @@ body.theme-dark .streak-count-badge {
 }
 
 .mood-btn-emoji {
-  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   line-height: 1;
+}
+
+.mood-btn-emoji svg {
+  width: 28px;
+  height: 28px;
 }
 
 .mood-btn-label {
@@ -2899,7 +2913,7 @@ body.theme-dark .streak-count-badge {
 .mood-tag-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   padding: 5px 10px;
   border-radius: 16px;
   border: 1px solid var(--border-color);
@@ -2910,6 +2924,13 @@ body.theme-dark .streak-count-badge {
   cursor: pointer;
   user-select: none;
   transition: all 0.15s ease;
+}
+
+.factor-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .mood-tag-chip:hover {

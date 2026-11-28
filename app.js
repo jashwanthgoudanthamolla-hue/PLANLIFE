@@ -248,17 +248,18 @@ const DEFAULT_STATE = {
 // =============================================================================
 
 const PIXEL_ICONS = {
-  sun: '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="2" fill="#fbbf24"/><rect x="7" y="13" width="2" height="2" fill="#fbbf24"/><rect x="1" y="7" width="2" height="2" fill="#fbbf24"/><rect x="13" y="7" width="2" height="2" fill="#fbbf24"/><rect x="3" y="3" width="2" height="2" fill="#f59e0b"/><rect x="11" y="3" width="2" height="2" fill="#f59e0b"/><rect x="3" y="11" width="2" height="2" fill="#f59e0b"/><rect x="11" y="11" width="2" height="2" fill="#f59e0b"/><rect x="5" y="5" width="6" height="6" fill="#fbbf24"/><rect x="6" y="6" width="2" height="2" fill="#fef3c7"/></svg>',
-  moon: '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M6 2h5v2H8v2H6v4h2v2h3v2H6v-1H4v-2H3V5h1V3h2z"/><rect x="11" y="4" width="2" height="2" fill="#fbbf24"/></svg>',
-  edit: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M11 2h3v3h-2V4h-1zM9 4h2v2H9zM7 6h2v2H7zM5 8h2v2H5zM3 10h2v2H3zM2 12h3v2H2z"/></svg>',
-  trash: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M5 1h6v2H5zM2 3h12v2H2zM3 5h2v9H3zM11 5h2v9h-2zM7 6h2v6H7zM3 13h10v2H3z"/></svg>',
-  flame: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f97316" d="M7 1h2v2H7zM6 3h4v2H6zM4 5h8v2H4zM3 7h10v4H3zM4 11h8v2H4zM6 13h4v2H6z"/><rect x="7" y="8" width="2" height="4" fill="#fbbf24"/></svg>',
-  trophy: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#eab308" d="M3 2h10v5H3zM1 3h2v3H1zM13 3h2v3h-2zM5 7h6v2H5zM7 9h2v3H7zM4 12h8v2H4z"/><rect x="6" y="4" width="4" height="2" fill="#fef08a"/></svg>',
-  bolt: '<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M8 1h3v3H8zM6 4h4v2H6zM4 6h8v2H4zM7 8h4v3H7zM5 11h4v2H5zM4 13h3v2H4z"/></svg>',
-  calendar: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h2v2H3zM11 1h2v2h-2zM1 3h14v12H1z"/><rect x="3" y="6" width="10" height="7" fill="var(--bg-surface)"/><rect x="4" y="8" width="2" height="2" fill="currentColor"/><rect x="7" y="8" width="2" height="2" fill="currentColor"/><rect x="10" y="8" width="2" height="2" fill="currentColor"/></svg>',
-  upload: '<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 2h2v7H7zM5 4h2v2H5zM9 4h2v2H9zM2 10h2v4H2zM12 10h2v4h-2zM2 12h12v2H2z"/></svg>',
-  open: '<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M8 2h6v6h-2V5h-2V3H8zM6 6h2v2H6zM4 8h2v2H4zM2 3h4v2H4v7h7v-2h2v4H2z"/></svg>',
-  download: '<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 2h2v7H7zM5 7h2v2H5zM9 7h2v2H9zM2 10h2v4H2zM12 10h2v4h-2zM2 12h12v2H2z"/></svg>'
+  sun: '<svg width="18" height="18" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="2" fill="#f59e0b"/><rect x="7" y="13" width="2" height="2" fill="#f59e0b"/><rect x="1" y="7" width="2" height="2" fill="#f59e0b"/><rect x="13" y="7" width="2" height="2" fill="#f59e0b"/><rect x="3" y="3" width="2" height="2" fill="#fbbf24"/><rect x="11" y="3" width="2" height="2" fill="#fbbf24"/><rect x="3" y="11" width="2" height="2" fill="#fbbf24"/><rect x="11" y="11" width="2" height="2" fill="#fbbf24"/><path fill="#f59e0b" d="M6 4h4v1H6zM4 6h1v4H4zM11 6h1v4h-1zM6 11h4v1H6z"/><rect x="5" y="5" width="6" height="6" fill="#fbbf24"/><rect x="6" y="6" width="3" height="2" fill="#fef08a"/><rect x="6" y="6" width="1" height="1" fill="#ffffff"/></svg>',
+  moon: '<svg width="18" height="18" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#6366f1" d="M6 2h4v1H6zM4 3h2v1H4zM3 4h1v2H3zM2 6h1v4H2zM3 10h1v2H3zM4 12h2v1H4zM6 13h5v1H6z"/><path fill="#818cf8" d="M6 3h3v1H7v2H5v4h2v2h4v1H6v-1H4v-2H3V6h1V4h2z"/><path fill="#38bdf8" d="M5 4h2v1H5zM4 5h1v5H4zM5 11h3v1H5z"/><rect x="11" y="3" width="1" height="3" fill="#fbbf24"/><rect x="10" y="4" width="3" height="1" fill="#fbbf24"/><rect x="11" y="4" width="1" height="1" fill="#fef08a"/><rect x="12" y="8" width="2" height="2" fill="#38bdf8"/></svg>',
+  edit: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f43f5e" d="M12 1h2v1h1v2h-2V3h-1z"/><path fill="#f59e0b" d="M10 3h2v1h1v2h-2V5h-1zM8 5h2v2H8zM6 7h2v2H6zM4 9h2v2H4z"/><path fill="#fde047" d="M9 4h1v1H9zM7 6h1v1H7zM5 8h1v1H5z"/><path fill="currentColor" d="M3 10h1v2H3zM2 12h3v2H2z"/><rect x="2" y="13" width="1" height="1" fill="#181c24"/></svg>',
+  trash: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M6 1h4v1H6zM2 2h12v2H2z"/><path fill="currentColor" d="M3 4h10v10H3z"/><rect x="5" y="5" width="6" height="8" fill="var(--bg-surface)"/><rect x="6" y="6" width="1" height="6" fill="currentColor"/><rect x="9" y="6" width="1" height="6" fill="currentColor"/></svg>',
+  flame: '<svg width="15" height="15" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#ea580c" d="M8 1h1v2H8zM7 2h2v2H7zM5 4h5v2H5zM4 6h8v2H4zM3 8h10v4H3zM4 12h8v2H4zM6 14h4v1H6z"/><path fill="#f97316" d="M7 4h2v3H7zM5 7h6v5H5zM6 12h4v1H6z"/><path fill="#fde047" d="M7 8h2v4H7zM6 10h4v3H6z"/><rect x="7" y="11" width="2" height="2" fill="#ffffff"/></svg>',
+  trophy: '<svg width="15" height="15" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#d97706" d="M4 2h8v6H4zM2 3h2v3H2zM12 3h2v3h-2zM6 8h4v2H6zM7 10h2v2H7zM4 12h8v2H4z"/><rect x="5" y="3" width="6" height="4" fill="#fbbf24"/><rect x="6" y="3" width="2" height="3" fill="#fef08a"/><rect x="5" y="13" width="6" height="1" fill="#fbbf24"/></svg>',
+  bolt: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#0284c7" d="M9 1h3v2H9zM7 3h4v2H7zM5 5h4v2H5zM3 7h10v2H3zM7 9h4v2H7zM6 11h3v2H6zM5 13h2v2H5z"/><path fill="#38bdf8" d="M9 2h2v2H9zM7 4h3v2H7zM5 6h6v2H5zM7 8h3v2H7zM6 10h2v2H6z"/><rect x="8" y="6" width="2" height="1" fill="#ffffff"/></svg>',
+  sparkles: '<svg width="15" height="15" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M6 1h1v3H6zM6 9h1v3H6zM2 5h3v1H2zM8 5h3v1H8zM5 4h3v3H5z"/><rect x="6" y="5" width="1" height="1" fill="#ffffff"/><path fill="#fde047" d="M12 8h1v2h-1zM12 12h1v2h-1zM10 10h2v1h-2zM13 10h2v1h-2zM12 10h1v1h-1z"/><rect x="2" y="11" width="2" height="2" fill="#a855f7"/></svg>',
+  calendar: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#ef4444" d="M2 3h12v3H2z"/><rect x="4" y="1" width="2" height="3" fill="currentColor"/><rect x="10" y="1" width="2" height="3" fill="currentColor"/><path fill="currentColor" d="M2 6h12v8H2z"/><rect x="3" y="7" width="10" height="6" fill="var(--bg-surface)"/><rect x="4" y="8" width="2" height="2" fill="currentColor"/><rect x="7" y="8" width="2" height="2" fill="#10b981"/><rect x="10" y="8" width="2" height="2" fill="currentColor"/><rect x="4" y="11" width="2" height="1" fill="currentColor"/><rect x="7" y="11" width="2" height="1" fill="currentColor"/></svg>',
+  upload: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M7 2h2v7H7zM5 4h2v2H5zM9 4h2v2H9zM6 3h4v1H6z"/><path fill="currentColor" d="M2 10h2v4H2zM12 10h2v4h-2zM2 12h12v2H2z"/></svg>',
+  open: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M8 2h6v6h-2V5h-2V3H8zM7 7h2v2H7zM9 5h2v2H9z"/><path fill="currentColor" d="M2 4h5v2H4v6h6V9h2v5H2z"/></svg>',
+  download: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#10b981" d="M7 2h2v7H7zM5 7h2v2H5zM9 7h2v2H9zM6 9h4v1H6z"/><path fill="currentColor" d="M2 10h2v4H2zM12 10h2v4h-2zM2 12h12v2H2z"/></svg>'
 };
 
 const FileVault = {
@@ -2482,7 +2483,7 @@ class FinanceController {
         btn.innerHTML = `<span class="ai-copy-icon">✓</span><span class="ai-copy-text">Copied for AI!</span>`;
         setTimeout(() => {
           btn.classList.remove('copied');
-          btn.innerHTML = `<span class="ai-copy-icon">${PIXEL_ICONS.bolt}</span><span class="ai-copy-text">Copy for AI Advisor</span>`;
+          btn.innerHTML = `<span class="ai-copy-icon">${PIXEL_ICONS.sparkles}</span><span class="ai-copy-text">AI ADVISOR PROMPT</span>`;
         }, 2500);
       }
       this.app.showToast('Financial prompt copied! Paste into ChatGPT, Claude, or Gemini for advice.', 'success');
@@ -3956,27 +3957,59 @@ class FocusController {
     this._saveTimeout = null;
 
     this.moodOptions = [
-      { id: 'ecstatic', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f59e0b" d="M7 1h2v4H7zM7 11h2v4H7zM1 7h4v2H1zM11 7h4v2h-4zM4 4h8v8H4z"/><rect x="6" y="6" width="4" height="4" fill="#fef08a"/></svg>', label: 'ECSTATIC', vibe: 'Peak Victory', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)', glow: 'rgba(245, 158, 11, 0.3)', defaultScore: 10 },
-      { id: 'energetic', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M8 1h3v3H8zM6 4h4v2H6zM4 6h8v2H4zM7 8h4v3H7zM5 11h4v2H5zM4 13h3v2H4z"/></svg>', label: 'WIRED', vibe: 'Flow State', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', glow: 'rgba(56, 189, 248, 0.3)', defaultScore: 8 },
-      { id: 'happy', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#10b981"/><rect x="2" y="4" width="12" height="8" fill="#10b981"/><rect x="5" y="5" width="2" height="2" fill="#0b0c10"/><rect x="9" y="5" width="2" height="2" fill="#0b0c10"/><path fill="#0b0c10" d="M5 10h6v1H5zM4 9h1v1H4zM11 9h1v1h-1z"/></svg>', label: 'UPBEAT', vibe: 'Fulfilled', color: '#10b981', bg: 'rgba(16, 185, 129, 0.15)', glow: 'rgba(16, 185, 129, 0.3)', defaultScore: 8 },
-      { id: 'calm', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#8b5cf6"/><rect x="2" y="4" width="12" height="8" fill="#8b5cf6"/><rect x="5" y="6" width="2" height="1" fill="#fff"/><rect x="9" y="6" width="2" height="1" fill="#fff"/><rect x="6" y="10" width="4" height="1" fill="#fff"/></svg>', label: 'CALM', vibe: 'Centered', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)', glow: 'rgba(139, 92, 246, 0.3)', defaultScore: 7 },
-      { id: 'neutral', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#94a3b8"/><rect x="2" y="4" width="12" height="8" fill="#94a3b8"/><rect x="5" y="5" width="2" height="2" fill="#0b0c10"/><rect x="9" y="5" width="2" height="2" fill="#0b0c10"/><rect x="5" y="10" width="6" height="1" fill="#0b0c10"/></svg>', label: 'STEADY', vibe: 'Routine', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.15)', glow: 'rgba(148, 163, 184, 0.3)', defaultScore: 6 },
-      { id: 'tired', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="3" width="10" height="10" fill="#f97316"/><rect x="5" y="5" width="6" height="6" fill="#0b0c10"/><rect x="6" y="8" width="4" height="2" fill="#f97316"/></svg>', label: 'DRAINED', vibe: 'Low Battery', color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', glow: 'rgba(249, 115, 22, 0.3)', defaultScore: 4 },
-      { id: 'low', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#64748b"/><rect x="5" y="5" width="2" height="2" fill="#0b0c10"/><rect x="9" y="5" width="2" height="2" fill="#0b0c10"/><path fill="#0b0c10" d="M5 10h6v1H5zM4 11h1v1H4zM11 11h1v1h-1z"/></svg>', label: 'LOW', vibe: 'Unmotivated', color: '#64748b', bg: 'rgba(100, 116, 139, 0.15)', glow: 'rgba(100, 116, 139, 0.3)', defaultScore: 3 },
-      { id: 'stressed', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#ef4444"/><rect x="5" y="5" width="2" height="2" fill="#fff"/><rect x="9" y="5" width="2" height="2" fill="#fff"/><path fill="#0b0c10" d="M4 10h8v2H4z"/></svg>', label: 'TENSE', vibe: 'Overloaded', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)', glow: 'rgba(239, 68, 68, 0.3)', defaultScore: 2 }
+      {
+        id: 'ecstatic',
+        emoji: '<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#181c24" d="M5 1h6v1H5zM3 2h2v1H3zM11 2h2v1h-2zM2 3h1v2H2zM13 3h1v2h-1zM1 5h1v6H1zM14 5h1v6h-1zM2 11h1v2H2zM13 11h1v2h-1zM3 13h2v1H3zM11 13h2v1h-2zM5 14h6v1H5z"/><path fill="#f59e0b" d="M5 2h6v1H5zM3 3h10v2H3zM2 5h12v6H2zM3 11h10v2H3zM5 13h6v1H5z"/><path fill="#fde047" d="M5 2h5v2H5zM3 4h10v6H3zM5 10h6v3H5z"/><rect x="4" y="5" width="3" height="3" fill="#ffffff"/><rect x="5" y="4" width="1" height="5" fill="#0284c7"/><rect x="3" y="6" width="5" height="1" fill="#0284c7"/><rect x="9" y="5" width="3" height="3" fill="#ffffff"/><rect x="10" y="4" width="1" height="5" fill="#0284c7"/><rect x="8" y="6" width="5" height="1" fill="#0284c7"/><rect x="3" y="8" width="2" height="1" fill="#fb7185"/><rect x="11" y="8" width="2" height="1" fill="#fb7185"/><path fill="#181c24" d="M5 10h6v2H5z"/><rect x="6" y="10" width="4" height="1" fill="#ffffff"/><rect x="13" y="0" width="2" height="2" fill="#fde047"/><rect x="1" y="1" width="2" height="2" fill="#38bdf8"/></svg>',
+        label: 'ECSTATIC', vibe: 'Peak Victory', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)', glow: 'rgba(245, 158, 11, 0.3)', defaultScore: 10
+      },
+      {
+        id: 'energetic',
+        emoji: '<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#181c24" d="M5 1h6v1H5zM3 2h2v1H3zM11 2h2v1h-2zM2 3h1v2H2zM13 3h1v2h-1zM1 5h1v6H1zM14 5h1v6h-1zM2 11h1v2H2zM13 11h1v2h-1zM3 13h2v1H3zM11 13h2v1h-2zM5 14h6v1H5z"/><path fill="#facc15" d="M5 2h6v1H5zM3 3h10v2H3zM2 5h12v6H2zM3 11h10v2H3zM5 13h6v1H5z"/><path fill="#fef08a" d="M5 3h5v1H5zM4 4h2v1H4z"/><rect x="3" y="5" width="4" height="3" fill="#0284c7"/><rect x="9" y="5" width="4" height="3" fill="#0284c7"/><rect x="4" y="6" width="2" height="1" fill="#38bdf8"/><rect x="10" y="6" width="2" height="1" fill="#38bdf8"/><rect x="2" y="6" width="12" height="1" fill="#181c24"/><path fill="#0f172a" d="M5 10h6v1H5zM6 11h4v1H6z"/><rect x="6" y="10" width="4" height="1" fill="#ffffff"/><rect x="13" y="1" width="2" height="2" fill="#38bdf8"/><rect x="14" y="3" width="1" height="1" fill="#ffffff"/></svg>',
+        label: 'WIRED', vibe: 'Flow State', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', glow: 'rgba(56, 189, 248, 0.3)', defaultScore: 9
+      },
+      {
+        id: 'happy',
+        emoji: '<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#181c24" d="M5 1h6v1H5zM3 2h2v1H3zM11 2h2v1h-2zM2 3h1v2H2zM13 3h1v2h-1zM1 5h1v6H1zM14 5h1v6h-1zM2 11h1v2H2zM13 11h1v2h-1zM3 13h2v1H3zM11 13h2v1h-2zM5 14h6v1H5z"/><path fill="#34d399" d="M5 2h6v1H5zM3 3h10v2H3zM2 5h12v6H2zM3 11h10v2H3zM5 13h6v1H5z"/><path fill="#a7f3d0" d="M5 3h4v1H5z"/><path fill="#181c24" d="M4 6h1v1H4zM5 5h2v1H5zM7 6h1v1H7zM9 6h1v1H9zM10 5h2v1h-2zM12 6h1v1h-1z"/><rect x="3" y="8" width="2" height="1" fill="#fb7185"/><rect x="11" y="8" width="2" height="1" fill="#fb7185"/><path fill="#181c24" d="M5 9h6v1H5zM6 10h4v1H6z"/><rect x="6" y="10" width="4" height="1" fill="#ffffff"/></svg>',
+        label: 'UPBEAT', vibe: 'Fulfilled', color: '#10b981', bg: 'rgba(16, 185, 129, 0.15)', glow: 'rgba(16, 185, 129, 0.3)', defaultScore: 8
+      },
+      {
+        id: 'calm',
+        emoji: '<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="2" fill="#10b981"/><rect x="9" y="0" width="2" height="1" fill="#34d399"/><path fill="#181c24" d="M5 2h6v1H5zM3 3h2v1H3zM11 3h2v1h-2zM2 4h1v2H2zM13 4h1v2h-1zM1 6h1v5H1zM14 6h1v5h-1zM2 11h1v2H2zM13 11h1v2h-1zM3 13h2v1H3zM11 13h2v1h-2zM5 14h6v1H5z"/><path fill="#c4b5fd" d="M5 3h6v1H5zM3 4h10v2H3zM2 6h12v5H2zM3 11h10v2H3zM5 13h6v1H5z"/><path fill="#ede9fe" d="M5 4h4v1H5z"/><path fill="#4c1d95" d="M4 7h3v1H4zM9 7h3v1H9zM6 10h4v1H6z"/><rect x="3" y="9" width="2" height="1" fill="#f472b6"/><rect x="11" y="9" width="2" height="1" fill="#f472b6"/></svg>',
+        label: 'CALM', vibe: 'Centered', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)', glow: 'rgba(139, 92, 246, 0.3)', defaultScore: 7
+      },
+      {
+        id: 'neutral',
+        emoji: '<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#181c24" d="M5 1h6v1H5zM3 2h2v1H3zM11 2h2v1h-2zM2 3h1v2H2zM13 3h1v2h-1zM1 5h1v6H1zM14 5h1v6h-1zM2 11h1v2H2zM13 11h1v2h-1zM3 13h2v1H3zM11 13h2v1h-2zM5 14h6v1H5z"/><path fill="#cbd5e1" d="M5 2h6v1H5zM3 3h10v2H3zM2 5h12v6H2zM3 11h10v2H3zM5 13h6v1H5z"/><rect x="5" y="3" width="4" height="1" fill="#f8fafc"/><rect x="4" y="5" width="2" height="3" fill="#181c24"/><rect x="10" y="5" width="2" height="3" fill="#181c24"/><rect x="4" y="5" width="1" height="1" fill="#ffffff"/><rect x="10" y="5" width="1" height="1" fill="#ffffff"/><rect x="5" y="10" width="6" height="1" fill="#334155"/></svg>',
+        label: 'STEADY', vibe: 'Routine', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.15)', glow: 'rgba(148, 163, 184, 0.3)', defaultScore: 6
+      },
+      {
+        id: 'tired',
+        emoji: '<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#181c24" d="M4 2h6v1H4zM2 3h2v1H2zM10 3h2v1h-2zM1 4h1v7H1zM12 4h1v7h-1zM2 11h2v2H2zM10 11h2v2h-2zM4 13h6v1H4z"/><path fill="#fdba74" d="M4 3h6v1H4zM2 4h10v7H2zM4 11h6v2H4z"/><rect x="4" y="4" width="3" height="1" fill="#ffedd5"/><path fill="#181c24" d="M3 6h3v1H3zM8 6h3v1H8zM4 7h2v1H4zM9 7h2v1H9z"/><rect x="6" y="9" width="2" height="3" fill="#9a3412"/><rect x="6" y="10" width="2" height="1" fill="#fb7185"/><path fill="#38bdf8" d="M12 1h3v1h-3zM13 2h1v1h-1zM12 3h3v1h-3z"/></svg>',
+        label: 'DRAINED', vibe: 'Low Battery', color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', glow: 'rgba(249, 115, 22, 0.3)', defaultScore: 4
+      },
+      {
+        id: 'low',
+        emoji: '<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#181c24" d="M5 1h6v1H5zM3 2h2v1H3zM11 2h2v1h-2zM2 3h1v2H2zM13 3h1v2h-1zM1 5h1v6H1zM14 5h1v6h-1zM2 11h1v2H2zM13 11h1v2h-1zM3 13h2v1H3zM11 13h2v1h-2zM5 14h6v1H5z"/><path fill="#94a3b8" d="M5 2h6v1H5zM3 3h10v2H3zM2 5h12v6H2zM3 11h10v2H3zM5 13h6v1H5z"/><path fill="#181c24" d="M4 6h2v2H4zM10 6h2v2h-2zM5 11h6v1H5zM4 12h1v1H4zM11 12h1v1h-1z"/><rect x="11" y="8" width="2" height="3" fill="#38bdf8"/><rect x="11" y="9" width="1" height="1" fill="#ffffff"/></svg>',
+        label: 'LOW', vibe: 'Unmotivated', color: '#64748b', bg: 'rgba(100, 116, 139, 0.15)', glow: 'rgba(100, 116, 139, 0.3)', defaultScore: 3
+      },
+      {
+        id: 'stressed',
+        emoji: '<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#181c24" d="M5 1h6v1H5zM3 2h2v1H3zM11 2h2v1h-2zM2 3h1v2H2zM13 3h1v2h-1zM1 5h1v6H1zM14 5h1v6h-1zM2 11h1v2H2zM13 11h1v2h-1zM3 13h2v1H3zM11 13h2v1h-2zM5 14h6v1H5z"/><path fill="#fca5a5" d="M5 2h6v1H5zM3 3h10v2H3zM2 5h12v6H2zM3 11h10v2H3zM5 13h6v1H5z"/><path fill="#ef4444" d="M4 3h8v2H4z"/><path fill="#181c24" d="M4 5h2v1H4zM6 6h1v1H6zM10 5h2v1h-2zM9 6h1v1H9zM5 7h1v2H5zM10 7h1v2h-1zM4 11h8v1H4z"/><path fill="#ffffff" d="M5 11h2v1H5zM9 11h2v1H9z"/><path fill="#38bdf8" d="M12 4h2v3h-2z"/><rect x="12" y="4" width="1" height="1" fill="#ffffff"/></svg>',
+        label: 'TENSE', vibe: 'Overloaded', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)', glow: 'rgba(239, 68, 68, 0.3)', defaultScore: 2
+      }
     ];
 
     this.factors = [
-      { id: 'work', label: '[#] WORK & CODE' },
-      { id: 'focus', label: '[*] DEEP FOCUS' },
-      { id: 'fitness', label: '[+] WORKOUT' },
-      { id: 'sleep', label: '[z] DEEP SLEEP' },
-      { id: 'nutrition', label: '[^] CLEAN DIET' },
-      { id: 'social', label: '[&] SOCIAL' },
-      { id: 'finance', label: '[$] FINANCE WIN' },
-      { id: 'mind', label: '[~] MINDFULNESS' },
-      { id: 'creative', label: '[!] CREATIVE' },
-      { id: 'rest', label: '[-] REST RESET' }
+      { id: 'work', icon: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="9" fill="#334155"/><rect x="3" y="3" width="10" height="7" fill="#38bdf8"/><rect x="4" y="4" width="4" height="1" fill="#ffffff"/><rect x="4" y="6" width="6" height="1" fill="#0f172a"/><path fill="currentColor" d="M1 11h14v2H1z"/></svg>', label: 'WORK & CODE' },
+      { id: 'focus', icon: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M6 2h4v2H6zM4 4h8v4H4zM6 8h4v4H6zM7 12h2v2H7z"/><rect x="6" y="4" width="2" height="3" fill="#ffffff"/></svg>', label: 'DEEP FOCUS' },
+      { id: 'fitness', icon: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="5" width="2" height="6" fill="#ef4444"/><rect x="3" y="4" width="2" height="8" fill="currentColor"/><rect x="5" y="7" width="6" height="2" fill="currentColor"/><rect x="11" y="4" width="2" height="8" fill="currentColor"/><rect x="13" y="5" width="2" height="6" fill="#ef4444"/></svg>', label: 'WORKOUT' },
+      { id: 'sleep', icon: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#818cf8" d="M6 2h4v2H7v2H5v4h2v2h4v2H5v-1H3v-2H2V6h1V4h3z"/><rect x="11" y="3" width="2" height="2" fill="#fbbf24"/><rect x="10" y="7" width="1" height="1" fill="#fde047"/></svg>', label: 'DEEP SLEEP' },
+      { id: 'nutrition', icon: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="3" fill="#78350f"/><rect x="9" y="2" width="3" height="2" fill="#10b981"/><path fill="#ef4444" d="M4 4h8v2H4zM3 6h10v5H3zM4 11h8v2H4zM6 13h4v1H6z"/><rect x="5" y="6" width="2" height="2" fill="#fca5a5"/></svg>', label: 'CLEAN DIET' },
+      { id: 'social', icon: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M2 2h12v9H7l-3 3v-3H2z"/><rect x="5" y="5" width="2" height="2" fill="#ffffff"/><rect x="9" y="5" width="2" height="2" fill="#ffffff"/><rect x="6" y="8" width="4" height="1" fill="#ffffff"/></svg>', label: 'SOCIAL' },
+      { id: 'finance', icon: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#d97706" d="M5 1h6v14H5zM3 3h10v10H3zM2 5h12v6H2z"/><path fill="#fbbf24" d="M5 2h6v12H5zM4 4h8v8H4z"/><rect x="7" y="4" width="2" height="8" fill="#fef08a"/></svg>', label: 'FINANCE WIN' },
+      { id: 'mind', icon: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#10b981" d="M7 2h2v10H7zM4 3h3v3H4zM9 5h4v3H9zM5 12h6v2H5z"/><rect x="5" y="4" width="1" height="1" fill="#a7f3d0"/></svg>', label: 'MINDFULNESS' },
+      { id: 'creative', icon: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="10" y="2" width="4" height="4" fill="#a855f7"/><rect x="8" y="4" width="2" height="4" fill="#c084fc"/><rect x="6" y="6" width="2" height="4" fill="#f59e0b"/><rect x="4" y="8" width="2" height="4" fill="#f59e0b"/><rect x="2" y="10" width="2" height="4" fill="#fbbf24"/></svg>', label: 'CREATIVE' },
+      { id: 'rest', icon: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="1" width="1" height="2" fill="#94a3b8"/><rect x="8" y="1" width="1" height="2" fill="#94a3b8"/><path fill="#b45309" d="M2 5h9v8H2z"/><rect x="3" y="6" width="7" height="1" fill="#fde047"/><path fill="currentColor" d="M11 6h3v5h-3z"/><rect x="11" y="7" width="2" height="3" fill="var(--bg-surface)"/></svg>', label: 'REST RESET' }
     ];
   }
 
@@ -4195,7 +4228,8 @@ class FocusController {
         <button type="button" 
           class="mood-tag-chip ${isActive ? 'active' : ''}" 
           onclick="app.focusCtrl.toggleFactor('${f.id}')">
-          ${f.label}
+          <span class="factor-icon">${f.icon || ''}</span>
+          <span>${f.label}</span>
         </button>
       `;
     }).join('');
