@@ -4220,3 +4220,436 @@ body.widget-dashboard #tab-dashboard {
   padding: 16px 20px !important;
   box-sizing: border-box !important;
 }
+
+/* ==========================================================================
+   SAMSUNG GALAXY A15 5G / ONE UI 6 MOBILE-NATIVE REDESIGN
+   ========================================================================== */
+
+/* 1. Desktop rules: hide mobile-only elements on large viewports */
+@media (min-width: 769px) {
+  .mobile-top-header,
+  .mobile-bottom-nav,
+  .modal-handle {
+    display: none !important;
+  }
+}
+
+/* 2. Samsung Galaxy A15 5G (6.5" Super AMOLED, 1080x2340, One UI 6) Styles */
+@media (max-width: 768px) {
+  /* AMOLED Deep Black & Root Surfaces */
+  html, body {
+    background-color: #000000 !important;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    overscroll-behavior-y: none;
+  }
+
+  body.theme-dark, html.theme-dark body {
+    --bg-canvas: #000000 !important;
+    --bg-surface: #0f0f13 !important;
+    --bg-surface-secondary: #16161b !important;
+    --bg-surface-elevated: #1e1e26 !important;
+    --border-subtle: rgba(255, 255, 255, 0.08) !important;
+    --border-medium: rgba(255, 255, 255, 0.14) !important;
+  }
+
+  /* Hide Desktop Top Navbar */
+  .notion-navbar {
+    display: none !important;
+  }
+
+  /* One UI Mobile Top Header */
+  .mobile-top-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(12px, env(safe-area-inset-top)) 16px 12px 16px;
+    background: rgba(12, 12, 14, 0.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .mobile-brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobile-brand-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+  }
+
+  .mobile-brand-text {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .mobile-app-name {
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+  }
+
+  .mobile-app-tagline {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-header-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--bg-surface-secondary);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .mobile-header-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* Ergonomic Thumb-Zone Bottom Navigation Bar */
+  .mobile-bottom-nav {
+    display: flex !important;
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    padding-top: 8px !important;
+    padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    background: rgba(8, 8, 10, 0.94) !important;
+    backdrop-filter: blur(28px) !important;
+    -webkit-backdrop-filter: blur(28px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+    z-index: 999 !important;
+    box-sizing: border-box !important;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .mobile-nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 4px 1px;
+    cursor: pointer;
+    min-width: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.15s ease, transform 0.12s ease;
+  }
+
+  .mobile-nav-btn:active {
+    transform: scale(0.90);
+  }
+
+  .mobile-nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mobile-nav-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mobile-nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: color 0.15s ease, font-weight 0.15s ease;
+  }
+
+  .mobile-nav-btn.active {
+    color: #38bdf8 !important;
+  }
+
+  .mobile-nav-btn.active .mobile-nav-icon {
+    background: rgba(56, 189, 248, 0.14) !important;
+    color: #38bdf8 !important;
+    transform: translateY(-2px);
+  }
+
+  .mobile-nav-btn.active .mobile-nav-label {
+    font-weight: 700 !important;
+    color: #38bdf8 !important;
+  }
+
+  /* Safe Area & Layout Containers */
+  .app-container {
+    padding: 0 !important;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  .main-content {
+    padding: 12px 14px !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Headers */
+  .page-header-flex {
+    margin-bottom: 14px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .page-title.serif-title {
+    font-size: 26px !important;
+  }
+
+  /* 2x2 Responsive KPI Grid */
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .kpi-card {
+    padding: 12px 14px !important;
+    border-radius: 16px !important;
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+  }
+
+  .kpi-value {
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+    margin: 6px 0 !important;
+  }
+
+  .kpi-label {
+    font-size: 9.5px !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  .kpi-footer {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+
+  /* Day Planner 24H Clock Scaled for Samsung A15 5G */
+  .planner-layout-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .clock-column {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+
+  .clock-svg-wrap {
+    width: clamp(270px, 84vw, 340px) !important;
+    height: clamp(270px, 84vw, 340px) !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    touch-action: none !important;
+  }
+
+  .dayplanner-controls {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+
+  .schedule-column {
+    width: 100% !important;
+  }
+
+  .schedule-list-wrap {
+    max-height: 480px !important;
+  }
+
+  /* One UI Card-Based Transformation for Tables (Finance & Habits) */
+  .finance-table,
+  .data-table {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .finance-table thead,
+  .data-table thead {
+    display: none !important;
+  }
+
+  .finance-table tbody,
+  .data-table tbody {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .finance-table tr,
+  .data-table tr {
+    display: flex !important;
+    flex-direction: column !important;
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 16px !important;
+    padding: 14px 16px !important;
+    gap: 6px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+  }
+
+  .finance-table td,
+  .data-table td {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 5px 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    font-size: 13.5px !important;
+  }
+
+  .finance-table td:last-child,
+  .data-table td:last-child {
+    border-bottom: none !important;
+    padding-top: 8px !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+  }
+
+  /* One UI Native Bottom-Sheet Modals */
+  .modal-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+    background: rgba(0, 0, 0, 0.78) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+
+  .modal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 24px 24px 0 0 !important;
+    max-height: 88vh !important;
+    overflow-y: auto !important;
+    padding: 12px 20px max(24px, env(safe-area-inset-bottom)) 20px !important;
+    border-bottom: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 -8px 36px rgba(0, 0, 0, 0.7) !important;
+    animation: oneUiSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .modal-handle {
+    display: block !important;
+    width: 44px;
+    height: 4.5px;
+    background: rgba(255, 255, 255, 0.28);
+    border-radius: 10px;
+    margin: 0 auto 12px auto;
+  }
+
+  @keyframes oneUiSlideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  /* Forms on Mobile */
+  .form-row-2,
+  .form-row-3 {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Goals Grid */
+  .goals-cards-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* Dashboard Split Grid */
+  .dashboard-split-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Habit Strip & Mood Strip */
+  .habit-strip-row,
+  .mood-week-strip {
+    display: flex !important;
+    overflow-x: auto !important;
+    padding-bottom: 6px !important;
+    gap: 8px !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+
+  .habit-strip-row::-webkit-scrollbar,
+  .mood-week-strip::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .mood-day-pill {
+    flex-shrink: 0 !important;
+    min-width: 48px !important;
+    padding: 8px 6px !important;
+  }
+
+  /* Focus View */
+  .focus-timer-circle {
+    width: clamp(220px, 68vw, 280px) !important;
+    height: clamp(220px, 68vw, 280px) !important;
+  }
+
+  /* Touch Targets & Tactile Feel */
+  button, .btn, .icon-btn, .mobile-nav-btn {
+    min-height: 42px;
+    touch-action: manipulation;
+  }
+
+  .btn:active, .btn-pill:active, .mobile-nav-btn:active {
+    transform: scale(0.95);
+  }
+}

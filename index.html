@@ -2,14 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="color-scheme" content="dark">
   <title>PlanLife — Executive Notion Planning Dashboard</title>
   <!-- Google Fonts: Inter for UI & Instrument Serif / Newsreader for Notion-styled serif headers -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2.9.5">
+  <link rel="stylesheet" href="styles.css?v=3.0.0">
   <script>
     (function() {
       try {
@@ -153,6 +156,25 @@
     }
   </script>
   <div class="app-container">
+    <!-- Mobile-Native Top Header (Samsung One UI 6 / A15 5G) -->
+    <header class="mobile-top-header" id="mobileTopHeader">
+      <div class="mobile-brand-group">
+        <div class="mobile-brand-avatar">JG</div>
+        <div class="mobile-brand-text">
+          <span class="mobile-app-name">PLANLIFE</span>
+          <span class="mobile-app-tagline" id="mobileHeaderDate">Executive OS</span>
+        </div>
+      </div>
+      <div class="mobile-header-actions">
+        <button class="mobile-header-btn" id="mobileThemeToggleBtn" title="Toggle Dark/Light Mode">
+          <span class="mobile-theme-icon">🌙</span>
+        </button>
+        <button class="mobile-header-btn" id="mobileBackupBtn" title="Backup Data">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        </button>
+      </div>
+    </header>
+
     <!-- Top Notion Navigation Bar -->
     <header class="notion-navbar">
       <div class="nav-left">
@@ -863,6 +885,75 @@
 
     </main>
 
+    <!-- Mobile-Native Bottom Navigation Bar (Samsung Galaxy A15 5G Ergonomic Thumb Zone) -->
+    <nav class="mobile-bottom-nav" id="mobileBottomNav">
+      <button class="mobile-nav-btn active" data-tab="dashboard">
+        <div class="mobile-nav-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+          </svg>
+        </div>
+        <span class="mobile-nav-label">Home</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="dayplanner">
+        <div class="mobile-nav-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <span class="mobile-nav-label">Planner</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="finance">
+        <div class="mobile-nav-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+            <circle cx="12" cy="12" r="2"></circle>
+            <path d="M6 12h.01M18 12h.01"></path>
+          </svg>
+        </div>
+        <span class="mobile-nav-label">Finance</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="goals">
+        <div class="mobile-nav-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="12" cy="12" r="6"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+          </svg>
+        </div>
+        <span class="mobile-nav-label">Goals</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="habits">
+        <div class="mobile-nav-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+          </svg>
+        </div>
+        <span class="mobile-nav-label">Habits</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="checklist">
+        <div class="mobile-nav-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <span class="mobile-nav-label">Tasks</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="focus">
+        <div class="mobile-nav-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span class="mobile-nav-label">Focus</span>
+      </button>
+    </nav>
+
     <!-- ========================================================================= -->
     <!-- MODALS -->
     <!-- ========================================================================= -->
@@ -870,6 +961,7 @@
     <!-- Modal 1: Day Planner Quick Add / Edit Block -->
     <div id="blockModal" class="modal-backdrop">
       <div class="modal-card">
+        <div class="modal-handle"></div>
         <div class="modal-header">
           <h3 class="modal-title" id="blockModalTitle">Add Schedule Block</h3>
           <button class="modal-close-btn" onclick="app.planner.closeModal()">&times;</button>
@@ -918,6 +1010,7 @@
     <!-- Modal 2: Goal Edit / Milestone / Notes / Attachments Modal -->
     <div id="goalModal" class="modal-backdrop">
       <div class="modal-card modal-lg">
+        <div class="modal-handle"></div>
         <div class="modal-header">
           <h3 class="modal-title" id="goalModalTitle">Strategic Goal</h3>
           <button class="modal-close-btn" onclick="app.goals.closeModal()">&times;</button>
@@ -956,6 +1049,7 @@
     <!-- Modal 3: Add Doc / Attachment Modal -->
     <div id="attachmentModal" class="modal-backdrop">
       <div class="modal-card">
+        <div class="modal-handle"></div>
         <div class="modal-header">
           <h3 class="modal-title">Attach Document or Link</h3>
           <button class="modal-close-btn" onclick="app.goals.closeAttachModal()">&times;</button>
@@ -1032,6 +1126,7 @@
     <!-- Modal 4: Finance Item Modal (Universal for Bank, Loan, Card, Inflow, Expense, Wishlist) -->
     <div id="financeModal" class="modal-backdrop">
       <div class="modal-card">
+        <div class="modal-handle"></div>
         <div class="modal-header">
           <h3 class="modal-title" id="financeModalTitle">Add Financial Record</h3>
           <button class="modal-close-btn" onclick="app.finance.closeModal()">&times;</button>
@@ -1049,6 +1144,7 @@
     <!-- Modal 5: Add Habit Modal -->
     <div id="habitModal" class="modal-backdrop">
       <div class="modal-card">
+        <div class="modal-handle"></div>
         <div class="modal-header">
           <h3 class="modal-title" id="habitModalTitle">Add Habit</h3>
           <button class="modal-close-btn" onclick="app.habits.closeModal()">&times;</button>
@@ -1082,9 +1178,13 @@
           <button class="btn btn-outline" onclick="app.habits.closeModal()">Cancel</button>
           <button id="saveHabitBtn" class="btn btn-dark">Save Habit</button>
         </div>
+      </div>
+    </div>
+
     <!-- Modal 6: AI Financial Advisor Prompt Preview & Copy Modal -->
     <div id="aiPromptModal" class="modal-backdrop">
       <div class="modal-card modal-lg">
+        <div class="modal-handle"></div>
         <div class="modal-header">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span style="font-size: 18px;">✨</span>
@@ -1109,6 +1209,6 @@
 
   </div>
 
-  <script src="app.js?v=2.9.5"></script>
+  <script src="app.js?v=3.0.0"></script>
 </body>
 </html>

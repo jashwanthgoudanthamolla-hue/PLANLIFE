@@ -702,6 +702,41 @@ class PlanLifeApp {
       });
     });
 
+    // Mobile Bottom Navigation Bar (Samsung Galaxy A15 5G)
+    document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.getAttribute('data-tab');
+        if (targetTab) {
+          this.switchTab(targetTab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Mobile Header Theme & Backup Buttons
+    document.getElementById('mobileThemeToggleBtn')?.addEventListener('click', () => {
+      const nextTheme = this.state.theme === 'light' ? 'dark' : 'light';
+      this.applyTheme(nextTheme);
+      this.saveState();
+    });
+
+    document.getElementById('mobileBackupBtn')?.addEventListener('click', () => {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.state, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `planlife_backup_${this.getTodayDateKey()}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    });
+
+    // Mobile Header Date Tag
+    const headerDateEl = document.getElementById('mobileHeaderDate');
+    if (headerDateEl) {
+      const now = new Date();
+      headerDateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
     // Jump-to-tab buttons on Dashboard
     document.querySelectorAll('.jump-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -774,6 +809,9 @@ class PlanLifeApp {
 
   switchTab(tabId) {
     document.querySelectorAll('.nav-tab').forEach(t => {
+      t.classList.toggle('active', t.getAttribute('data-tab') === tabId);
+    });
+    document.querySelectorAll('.mobile-nav-btn').forEach(t => {
       t.classList.toggle('active', t.getAttribute('data-tab') === tabId);
     });
     document.querySelectorAll('.tab-view').forEach(view => {
