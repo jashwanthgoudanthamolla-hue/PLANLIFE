@@ -1355,10 +1355,10 @@ class DayPlannerController {
       const fillColor = item.cardinal 
         ? '#fbbf24' 
         : (isDark ? '#94a3b8' : '#64748b');
-      const fontSize = item.cardinal ? '11.5' : '10';
-      const fontWeight = item.cardinal ? '700' : '400';
+      const fontSize = item.cardinal ? '12.5' : '11';
+      const fontWeight = item.cardinal ? '800' : '600';
       svgHtml += `
-        <text x="${pos.x}" y="${pos.y + 3.5}" text-anchor="middle" font-family="'Silkscreen', 'Pixelify Sans', monospace" font-size="${fontSize}" font-weight="${fontWeight}" fill="${fillColor}">
+        <text x="${pos.x}" y="${pos.y + 4}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="${fontSize}" font-weight="${fontWeight}" fill="${fillColor}">
           ${item.label}
         </text>
       `;
@@ -1380,7 +1380,7 @@ class DayPlannerController {
         <g class="clock-sector-group" data-id="${b.id}" style="cursor: pointer;">
           <path d="${pathData}" fill="${b.color}" fill-opacity="${b.completed ? '0.5' : '0.92'}" stroke="${isDark ? '#0b101c' : '#ffffff'}" stroke-width="2" />
           ${span >= 14 ? `
-            <text x="${midPos.x}" y="${midPos.y + 3.5}" text-anchor="middle" font-family="'Pixelify Sans', monospace" font-size="11" font-weight="700" fill="#ffffff" filter="url(#textGlow)" style="pointer-events:none;">
+            <text x="${midPos.x}" y="${midPos.y + 3.5}" text-anchor="middle" font-family="'Chakra Petch', sans-serif" font-size="11" font-weight="700" fill="#ffffff" filter="url(#textGlow)" style="pointer-events:none;">
               ${b.title.length > 13 ? b.title.slice(0, 11) + '…' : b.title}
             </text>
           ` : ''}

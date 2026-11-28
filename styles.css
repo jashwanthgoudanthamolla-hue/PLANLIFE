@@ -50,6 +50,70 @@
   src: url('fonts/silkscreen-700-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/chakra-500-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/chakra-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/chakra-600-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/chakra-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/chakra-700-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/chakra-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('fonts/jetbrains-mono-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root,
 :root.theme-light,
@@ -104,10 +168,10 @@ body.theme-light {
   --radius-lg: 0px;
   --radius-full: 0px;
 
-  /* Pixel OS Typography */
-  --font-sans: 'Pixelify Sans', 'Silkscreen', 'Courier New', monospace;
-  --font-serif: 'Silkscreen', 'Pixelify Sans', monospace;
-  --font-mono: 'Silkscreen', 'Pixelify Sans', monospace;
+  /* Pixel OS Typography (Blocky Pixel Display + Square Geometric Sans + Tabular Monospace Numerals) */
+  --font-sans: 'Chakra Petch', 'Pixelify Sans', sans-serif;
+  --font-serif: 'Silkscreen', 'Chakra Petch', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Chakra Petch', monospace;
 }
 
 /* Dark Mode (Obsidian Pixel Slate) */
@@ -922,8 +986,9 @@ body.theme-light .clock-center-hub {
 }
 
 .center-time {
-  font-family: var(--font-sans);
-  font-size: clamp(22px, 5.8vw, 32px);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(22px, 5.8vw, 30px);
   font-weight: 800;
   color: #ffffff;
   letter-spacing: -0.02em;
@@ -4316,6 +4381,25 @@ body.widget-dashboard #tab-dashboard {
   height: 28px;
 }
 
+.surplus-large-figure,
+.stat-val,
+.h-stat-number,
+.goal-pct-label,
+.goal-prog-steps,
+.goal-step-input,
+.block-time,
+.drag-time-preview,
+.streak-count-badge,
+.day-pill-num,
+.font-mono {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.finance-hero-banner .text-muted {
+  color: #cbd5e1 !important;
+}
+
 /* Crisp Pixel Borders & Tactile Press Depth */
 .btn,
 .control-btn,
@@ -4325,9 +4409,10 @@ body.widget-dashboard #tab-dashboard {
 .ai-preview-btn {
   border: 2px solid var(--border-color) !important;
   box-shadow: 3px 3px 0px var(--pixel-shadow) !important;
-  font-family: var(--font-mono) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 700 !important;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   transition: transform 0.08s steps(2), box-shadow 0.08s steps(2) !important;
 }
 
@@ -4650,19 +4735,20 @@ body.widget-dashboard #tab-dashboard {
   }
 
   .mobile-app-name {
-    font-family: var(--font-mono);
+    font-family: var(--font-serif);
     font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.04em;
+    font-size: 13.5px;
+    letter-spacing: 0.02em;
     color: var(--text-primary) !important;
     white-space: nowrap;
   }
 
   .mobile-app-tagline {
-    font-family: var(--font-mono);
-    font-size: 10px;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
     color: var(--text-muted) !important;
-    font-weight: 400;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     white-space: nowrap;
   }
 
@@ -4730,10 +4816,10 @@ body.widget-dashboard #tab-dashboard {
   }
 
   .mobile-nav-label {
-    font-family: var(--font-mono);
-    font-size: 9px;
+    font-family: var(--font-serif);
+    font-size: 8.5px;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
     white-space: nowrap;
   }
 
@@ -4912,7 +4998,9 @@ body.widget-dashboard #tab-dashboard {
   }
 
   .surplus-large-figure {
-    font-size: clamp(22px, 6.8vw, 32px) !important;
+    font-size: clamp(23px, 6.8vw, 32px) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
     word-break: break-word !important;
     line-height: 1.15 !important;
   }
@@ -4950,11 +5038,15 @@ body.widget-dashboard #tab-dashboard {
 
   .stat-lbl {
     font-size: 9.5px !important;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #cbd5e1 !important;
   }
 
   .stat-val {
-    font-size: 13px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
     word-break: break-word !important;
   }
 
@@ -4973,8 +5065,10 @@ body.widget-dashboard #tab-dashboard {
     background-color: var(--bg-surface) !important;
     color: var(--text-secondary) !important;
     padding: 8px 6px !important;
-    font-family: var(--font-mono) !important;
-    font-size: 10px !important;
+    font-family: var(--font-sans) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em;
     text-align: center !important;
     white-space: nowrap !important;
     overflow: hidden;
@@ -4994,7 +5088,7 @@ body.widget-dashboard #tab-dashboard {
   }
 
   .panel-heading {
-    font-family: var(--font-mono) !important;
+    font-family: var(--font-serif) !important;
     font-size: 13px !important;
   }
 
@@ -5047,9 +5141,10 @@ body.widget-dashboard #tab-dashboard {
 
   .fin-table td::before {
     content: attr(data-label);
-    font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-family: var(--font-sans);
+    font-size: 10px;
     font-weight: 700;
+    letter-spacing: 0.05em;
     color: var(--text-muted);
     text-transform: uppercase;
     text-align: left;
