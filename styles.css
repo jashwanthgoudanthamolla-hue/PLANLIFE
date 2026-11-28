@@ -4285,14 +4285,11 @@ body.widget-dashboard #tab-dashboard {
     width: 32px;
     height: 32px;
     border-radius: 10px;
-    background: linear-gradient(135deg, #6366f1, #a855f7);
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 13px;
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+    box-shadow: 0 2px 10px rgba(56, 189, 248, 0.25);
   }
 
   .mobile-brand-text {
