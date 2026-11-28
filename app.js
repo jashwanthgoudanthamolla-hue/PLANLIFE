@@ -244,6 +244,105 @@ const DEFAULT_STATE = {
 };
 
 // =============================================================================
+// PIXEL ART ICON PRIMITIVES & INDEXEDDB FILE VAULT
+// =============================================================================
+
+const PIXEL_ICONS = {
+  sun: '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="2" fill="#fbbf24"/><rect x="7" y="13" width="2" height="2" fill="#fbbf24"/><rect x="1" y="7" width="2" height="2" fill="#fbbf24"/><rect x="13" y="7" width="2" height="2" fill="#fbbf24"/><rect x="3" y="3" width="2" height="2" fill="#f59e0b"/><rect x="11" y="3" width="2" height="2" fill="#f59e0b"/><rect x="3" y="11" width="2" height="2" fill="#f59e0b"/><rect x="11" y="11" width="2" height="2" fill="#f59e0b"/><rect x="5" y="5" width="6" height="6" fill="#fbbf24"/><rect x="6" y="6" width="2" height="2" fill="#fef3c7"/></svg>',
+  moon: '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M6 2h5v2H8v2H6v4h2v2h3v2H6v-1H4v-2H3V5h1V3h2z"/><rect x="11" y="4" width="2" height="2" fill="#fbbf24"/></svg>',
+  edit: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M11 2h3v3h-2V4h-1zM9 4h2v2H9zM7 6h2v2H7zM5 8h2v2H5zM3 10h2v2H3zM2 12h3v2H2z"/></svg>',
+  trash: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M5 1h6v2H5zM2 3h12v2H2zM3 5h2v9H3zM11 5h2v9h-2zM7 6h2v6H7zM3 13h10v2H3z"/></svg>',
+  flame: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f97316" d="M7 1h2v2H7zM6 3h4v2H6zM4 5h8v2H4zM3 7h10v4H3zM4 11h8v2H4zM6 13h4v2H6z"/><rect x="7" y="8" width="2" height="4" fill="#fbbf24"/></svg>',
+  trophy: '<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#eab308" d="M3 2h10v5H3zM1 3h2v3H1zM13 3h2v3h-2zM5 7h6v2H5zM7 9h2v3H7zM4 12h8v2H4z"/><rect x="6" y="4" width="4" height="2" fill="#fef08a"/></svg>',
+  bolt: '<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M8 1h3v3H8zM6 4h4v2H6zM4 6h8v2H4zM7 8h4v3H7zM5 11h4v2H5zM4 13h3v2H4z"/></svg>',
+  calendar: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h2v2H3zM11 1h2v2h-2zM1 3h14v12H1z"/><rect x="3" y="6" width="10" height="7" fill="var(--bg-surface)"/><rect x="4" y="8" width="2" height="2" fill="currentColor"/><rect x="7" y="8" width="2" height="2" fill="currentColor"/><rect x="10" y="8" width="2" height="2" fill="currentColor"/></svg>',
+  upload: '<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 2h2v7H7zM5 4h2v2H5zM9 4h2v2H9zM2 10h2v4H2zM12 10h2v4h-2zM2 12h12v2H2z"/></svg>',
+  open: '<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M8 2h6v6h-2V5h-2V3H8zM6 6h2v2H6zM4 8h2v2H4zM2 3h4v2H4v7h7v-2h2v4H2z"/></svg>',
+  download: '<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 2h2v7H7zM5 7h2v2H5zM9 7h2v2H9zM2 10h2v4H2zM12 10h2v4h-2zM2 12h12v2H2z"/></svg>'
+};
+
+const FileVault = {
+  dbName: 'pandalife_vault_v1',
+  storeName: 'files',
+  cache: new Map(),
+  _dbPromise: null,
+
+  openDB() {
+    if (this._dbPromise) return this._dbPromise;
+    this._dbPromise = new Promise((resolve) => {
+      try {
+        if (typeof indexedDB === 'undefined') {
+          resolve(null);
+          return;
+        }
+        const req = indexedDB.open(this.dbName, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(this.storeName)) {
+            db.createObjectStore(this.storeName, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      } catch (err) {
+        resolve(null);
+      }
+    });
+    return this._dbPromise;
+  },
+
+  async put(id, dataUrl, fileName = '', mimeType = '') {
+    if (!id || !dataUrl) return false;
+    const record = { id, dataUrl, fileName, mimeType, savedAt: Date.now() };
+    this.cache.set(id, record);
+    try {
+      const db = await this.openDB();
+      if (!db) return true;
+      return await new Promise((resolve) => {
+        const tx = db.transaction(this.storeName, 'readwrite');
+        tx.objectStore(this.storeName).put(record);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch (e) {
+      return false;
+    }
+  },
+
+  async get(id) {
+    if (!id) return null;
+    if (this.cache.has(id)) return this.cache.get(id);
+    try {
+      const db = await this.openDB();
+      if (!db) return null;
+      return await new Promise((resolve) => {
+        const tx = db.transaction(this.storeName, 'readonly');
+        const req = tx.objectStore(this.storeName).get(id);
+        req.onsuccess = () => {
+          const res = req.result || null;
+          if (res) this.cache.set(id, res);
+          resolve(res);
+        };
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) {
+      return null;
+    }
+  },
+
+  async remove(id) {
+    if (!id) return;
+    this.cache.delete(id);
+    try {
+      const db = await this.openDB();
+      if (!db) return;
+      const tx = db.transaction(this.storeName, 'readwrite');
+      tx.objectStore(this.storeName).delete(id);
+    } catch (e) {}
+  }
+};
+
+// =============================================================================
 // MAIN APPLICATION CORE
 // =============================================================================
 
@@ -370,8 +469,8 @@ class PlanLifeApp {
     };
   }
 
-  // Surgically strips base64 data: blobs from stored goals to free localStorage quota.
-  // Called once on startup before loadState() so the cleaned state is what gets loaded.
+  // Safely migrates any legacy base64 data: blobs out of localStorage into FileVault (IndexedDB)
+  // so files persist cleanly without exceeding 5MB localStorage limits.
   _cleanStoredBlobs() {
     try {
       const raw = this._storage.getItem(this.STORAGE_KEY);
@@ -384,7 +483,8 @@ class PlanLifeApp {
             g.attachments = g.attachments.map(att => {
               if (att.url && att.url.startsWith('data:')) {
                 changed = true;
-                return { ...att, url: '#', _stripped: true };
+                FileVault.put(att.id, att.url, att.fileName || att.title, '');
+                return { ...att, url: `vault://${att.id}`, storedInVault: true };
               }
               return att;
             });
@@ -394,9 +494,7 @@ class PlanLifeApp {
       if (changed) {
         this._storage.setItem(this.STORAGE_KEY, JSON.stringify(parsed));
       }
-    } catch (e) {
-      try { this._storage.removeItem(this.STORAGE_KEY); } catch (_) {}
-    }
+    } catch (e) {}
   }
 
   loadState() {
@@ -434,7 +532,8 @@ class PlanLifeApp {
           if (g.attachments) {
             g.attachments = g.attachments.map(att => {
               if (att.url && att.url.startsWith('data:')) {
-                return { ...att, url: '#', _stripped: true };
+                FileVault.put(att.id, att.url, att.fileName || att.title, '');
+                return { ...att, url: `vault://${att.id}`, storedInVault: true };
               }
               return att;
             });
@@ -536,17 +635,28 @@ class PlanLifeApp {
     if (this.widgetMode) {
       this.setupWidgetMode(this.widgetMode);
     } else {
-      // Render standard executive dashboard
-      this.switchTab('dashboard');
-      this.renderDashboard();
+      // Default opening tab: Time Planner (Home removed per user preference)
+      this.switchTab('dayplanner');
     }
 
-    // Support dynamic hash navigation (e.g. #clock, #kpi, #schedule)
+    // Support dynamic hash navigation
     window.addEventListener('hashchange', () => {
       const h = window.location.hash.replace('#', '').toLowerCase();
       if (['kpi', 'kpis', 'clock', 'clockdial', 'schedule', 'planner', 'habits', 'finance', 'goals', 'checklist', 'tasks', 'focus', 'dashboard'].includes(h)) {
         this.widgetMode = h;
         this.setupWidgetMode(h);
+      }
+    });
+
+    // Intercept back navigation to close open modals gracefully
+    window.addEventListener('popstate', () => {
+      const activeModal = document.querySelector('.modal-backdrop.active');
+      if (activeModal) {
+        if (activeModal.id === 'attachmentViewerModal') {
+          this.goals?.closeViewer(true);
+        } else {
+          activeModal.classList.remove('active');
+        }
       }
     });
 
@@ -565,8 +675,8 @@ class PlanLifeApp {
       document.body.appendChild(toast);
     }
     toast.className = `planlife-toast toast-${type} visible`;
-    const icon = type === 'danger' ? '—' : type === 'success' ? '✓' : type === 'warning' ? '!' : 'i';
-    toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+    const icon = type === 'danger' ? '!' : type === 'success' ? '✓' : type === 'warning' ? '!' : 'i';
+    toast.innerHTML = `<span style="font-weight:700;">[${icon}]</span><span>${message}</span>`;
     clearTimeout(this._toastTimeout);
     this._toastTimeout = setTimeout(() => {
       toast.classList.remove('visible');
@@ -580,15 +690,20 @@ class PlanLifeApp {
       if (el) el.classList.remove('theme-light', 'theme-dark', 'theme-transparent');
     });
 
+    const metaTheme = document.getElementById('themeColorMeta');
+    const desktopIcon = document.querySelector('.theme-icon');
+    const mobileIcon = document.querySelector('.mobile-theme-icon');
+
     if (theme === 'dark') {
       targets.forEach(el => {
         if (el) {
           el.classList.add('theme-dark');
-          el.style.backgroundColor = '#191919';
+          el.style.backgroundColor = '#0b0c10';
         }
       });
-      const icon = document.querySelector('.theme-icon');
-      if (icon) icon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+      if (metaTheme) metaTheme.setAttribute('content', '#0b0c10');
+      if (desktopIcon) desktopIcon.innerHTML = PIXEL_ICONS.sun;
+      if (mobileIcon) mobileIcon.innerHTML = PIXEL_ICONS.sun;
     } else if (theme === 'transparent') {
       targets.forEach(el => {
         if (el) {
@@ -603,12 +718,15 @@ class PlanLifeApp {
       targets.forEach(el => {
         if (el) {
           el.classList.add('theme-light');
-          el.style.backgroundColor = '#f7f7f5';
+          el.style.backgroundColor = '#f4f1ea';
         }
       });
-      const icon = document.querySelector('.theme-icon');
-      if (icon) icon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      if (metaTheme) metaTheme.setAttribute('content', '#f4f1ea');
+      if (desktopIcon) desktopIcon.innerHTML = PIXEL_ICONS.moon;
+      if (mobileIcon) mobileIcon.innerHTML = PIXEL_ICONS.moon;
     }
+
+    try { this.planner?.renderClockDial(); } catch (e) {}
   }
 
   setupWidgetMode(widgetName) {
@@ -644,22 +762,13 @@ class PlanLifeApp {
     switch (widgetName) {
       case 'clock':
       case 'clockdial':
-        this.switchTab('dayplanner');
-        try { this.planner.render(); } catch (e) {}
-        break;
       case 'schedule':
-        this.switchTab('dayplanner');
-        try { this.planner.render(); } catch (e) {}
-        break;
       case 'planner':
-        this.switchTab('dayplanner');
-        try { this.planner.render(); } catch (e) {}
-        break;
       case 'kpis':
       case 'kpi':
       case 'dashboard':
-        this.switchTab('dashboard');
-        try { this.renderDashboard(); } catch (e) {}
+        this.switchTab('dayplanner');
+        try { this.planner.render(); } catch (e) {}
         break;
       case 'habits':
         this.switchTab('habits');
@@ -679,17 +788,14 @@ class PlanLifeApp {
         try { this.checklist.render(); } catch (e) {}
         break;
       case 'focus':
-        this.switchTab('focus');
-        try { this.focusCtrl.render(); } catch (e) {}
-        break;
       case 'mood':
       case 'vibe':
         this.switchTab('focus');
         try { this.focusCtrl.render(); } catch (e) {}
         break;
       default:
-        this.switchTab('dashboard');
-        try { this.renderDashboard(); } catch (e) {}
+        this.switchTab('dayplanner');
+        try { this.planner.render(); } catch (e) {}
     }
   }
 
@@ -713,46 +819,28 @@ class PlanLifeApp {
       });
     });
 
-    // Mobile Header Theme & Backup Buttons
+    // Mobile Header Theme Toggle (Save/Backup button removed per user request)
     document.getElementById('mobileThemeToggleBtn')?.addEventListener('click', () => {
       const nextTheme = this.state.theme === 'light' ? 'dark' : 'light';
       this.applyTheme(nextTheme);
       this.saveState();
     });
 
-    document.getElementById('mobileBackupBtn')?.addEventListener('click', () => {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.state, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `pandalife_backup_${this.getTodayDateKey()}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-    });
-
     // Mobile Header Date Tag
     const headerDateEl = document.getElementById('mobileHeaderDate');
     if (headerDateEl) {
       const now = new Date();
-      headerDateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      headerDateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
     }
 
-    // Jump-to-tab buttons on Dashboard
-    document.querySelectorAll('.jump-tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-target');
-        this.switchTab(target);
-      });
-    });
-
-    // Dark/Light Theme Toggle
+    // Dark/Light Theme Toggle (Desktop)
     document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
       const nextTheme = this.state.theme === 'light' ? 'dark' : 'light';
       this.applyTheme(nextTheme);
       this.saveState();
     });
 
-    // Backup Export
+    // Backup Export (Desktop)
     document.getElementById('exportDataBtn')?.addEventListener('click', () => {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.state, null, 2));
       const downloadAnchor = document.createElement('a');
@@ -797,7 +885,7 @@ class PlanLifeApp {
       } else {
         btn.dataset.confirming = 'true';
         const origHtml = btn.innerHTML;
-        btn.innerHTML = '<span>⚠️ Confirm Reset?</span>';
+        btn.innerHTML = '<span>CONFIRM?</span>';
         this.showToast('Click Reset again to confirm resetting all workspace data', 'warning');
         setTimeout(() => {
           btn.innerHTML = origHtml;
@@ -808,28 +896,38 @@ class PlanLifeApp {
   }
 
   switchTab(tabId) {
+    // Home tab removed: map legacy 'dashboard' calls safely to 'dayplanner'
+    const target = (!tabId || tabId === 'dashboard') ? 'dayplanner' : tabId;
     document.querySelectorAll('.nav-tab').forEach(t => {
-      t.classList.toggle('active', t.getAttribute('data-tab') === tabId);
+      t.classList.toggle('active', t.getAttribute('data-tab') === target);
     });
     document.querySelectorAll('.mobile-nav-btn').forEach(t => {
-      t.classList.toggle('active', t.getAttribute('data-tab') === tabId);
+      t.classList.toggle('active', t.getAttribute('data-tab') === target);
     });
     document.querySelectorAll('.tab-view').forEach(view => {
-      view.classList.toggle('active', view.id === `tab-${tabId}`);
+      view.classList.toggle('active', view.id === `tab-${target}`);
     });
 
-    // If dayplanner tab activated, trigger redraw
-    if (tabId === 'dayplanner') {
-      this.planner.render();
-    } else if (tabId === 'dashboard') {
-      this.renderDashboard();
+    if (target === 'dayplanner') {
+      try { this.planner.render(); } catch (e) {}
+    } else if (target === 'finance') {
+      try { this.finance.render(); } catch (e) {}
+    } else if (target === 'goals') {
+      try { this.goals.render(); } catch (e) {}
+    } else if (target === 'habits') {
+      try { this.habits.render(); } catch (e) {}
+    } else if (target === 'checklist') {
+      try { this.checklist.render(); } catch (e) {}
+    } else if (target === 'focus') {
+      try { this.focusCtrl.render(); } catch (e) {}
     }
   }
 
   // =========================================================================
-  // EXECUTIVE DASHBOARD RENDERER
+  // LEGACY DASHBOARD NO-OP (Home tab removed per user request)
   // =========================================================================
   renderDashboard() {
+    if (!document.getElementById('tab-dashboard')) return;
     // 1. Finance KPIs
     const finSummary = this.finance.calculateNetSurplus();
     const kpiSurplus = document.getElementById('kpiNetSurplus');
@@ -1001,11 +1099,11 @@ class PlanLifeApp {
       const todayDate = this.state.selectedDate || this.getTodayDateKey();
       const todayMood = (this.state.moods && this.state.moods[todayDate]) ? this.state.moods[todayDate] : null;
       if (todayMood && todayMood.mood) {
-        const moodObj = this.focusCtrl?.getMoodOption(todayMood.mood) || { emoji: '✨', label: todayMood.mood };
-        moodBadge.innerHTML = `<span style="font-size:14px;">${moodObj.emoji}</span> <span>${moodObj.label}</span> <span style="font-family:var(--font-mono); font-size:11px; opacity:0.8;">(${todayMood.score || 8}/10)</span>`;
+        const moodObj = this.focusCtrl?.getMoodOption(todayMood.mood) || { emoji: PIXEL_ICONS.bolt, label: todayMood.mood };
+        moodBadge.innerHTML = `<span style="display:inline-flex;align-items:center;">${moodObj.emoji}</span> <span>${moodObj.label}</span> <span style="font-family:var(--font-mono); font-size:11px; opacity:0.8;">(${todayMood.score || 8}/10)</span>`;
         moodBadge.style.display = 'inline-flex';
       } else {
-        moodBadge.innerHTML = `<span style="font-size:13px;">✨</span> <span>Log Mood</span>`;
+        moodBadge.innerHTML = `<span style="display:inline-flex;align-items:center;">${PIXEL_ICONS.bolt}</span> <span>Log Mood</span>`;
         moodBadge.style.display = 'inline-flex';
       }
     }
@@ -1073,29 +1171,21 @@ class DayPlannerController {
       this.saveBlockFromModal();
     });
 
-    // SVG Clock Click & Drag Interaction (Mouse & Mobile Touch)
+    // SVG Clock Click & Drag Interaction (Unified Pointer Events for Smooth Mobile Touch & Desktop Mouse)
     if (this.svg) {
-      this.svg.addEventListener('mousedown', (e) => this.onClockMouseDown(e));
-      window.addEventListener('mousemove', (e) => this.onClockMouseMove(e));
-      window.addEventListener('mouseup', (e) => this.onClockMouseUp(e));
-
-      this.svg.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches.length === 1) {
-          e.preventDefault();
-          this.onClockMouseDown(e);
-        }
-      }, { passive: false });
-      window.addEventListener('touchmove', (e) => {
-        if (this.app.clockDrag.isDragging) {
-          e.preventDefault();
-          this.onClockMouseMove(e);
-        }
-      }, { passive: false });
-      window.addEventListener('touchend', (e) => {
-        if (this.app.clockDrag.isDragging) {
-          this.onClockMouseUp(e);
-        }
-      });
+      if (window.PointerEvent) {
+        this.svg.addEventListener('pointerdown', (e) => this.onClockPointerDown(e));
+        this.svg.addEventListener('pointermove', (e) => this.onClockPointerMove(e));
+        this.svg.addEventListener('pointerup', (e) => this.onClockPointerUp(e));
+        this.svg.addEventListener('pointercancel', (e) => this.onClockPointerUp(e));
+      } else {
+        this.svg.addEventListener('mousedown', (e) => this.onClockPointerDown(e));
+        window.addEventListener('mousemove', (e) => this.onClockPointerMove(e));
+        window.addEventListener('mouseup', (e) => this.onClockPointerUp(e));
+        this.svg.addEventListener('touchstart', (e) => this.onClockPointerDown(e), { passive: false });
+        window.addEventListener('touchmove', (e) => this.onClockPointerMove(e), { passive: false });
+        window.addEventListener('touchend', (e) => this.onClockPointerUp(e));
+      }
     }
   }
 
@@ -1265,10 +1355,10 @@ class DayPlannerController {
       const fillColor = item.cardinal 
         ? '#fbbf24' 
         : (isDark ? '#94a3b8' : '#64748b');
-      const fontSize = item.cardinal ? '12' : '10.5';
-      const fontWeight = item.cardinal ? '800' : '600';
+      const fontSize = item.cardinal ? '11.5' : '10';
+      const fontWeight = item.cardinal ? '700' : '400';
       svgHtml += `
-        <text x="${pos.x}" y="${pos.y + 3.5}" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="${fontSize}" font-weight="${fontWeight}" fill="${fillColor}">
+        <text x="${pos.x}" y="${pos.y + 3.5}" text-anchor="middle" font-family="'Silkscreen', 'Pixelify Sans', monospace" font-size="${fontSize}" font-weight="${fontWeight}" fill="${fillColor}">
           ${item.label}
         </text>
       `;
@@ -1288,9 +1378,9 @@ class DayPlannerController {
 
       svgHtml += `
         <g class="clock-sector-group" data-id="${b.id}" style="cursor: pointer;">
-          <path d="${pathData}" fill="${b.color}" fill-opacity="${b.completed ? '0.5' : '0.92'}" stroke="${isDark ? '#0b101c' : '#ffffff'}" stroke-width="1.8" />
+          <path d="${pathData}" fill="${b.color}" fill-opacity="${b.completed ? '0.5' : '0.92'}" stroke="${isDark ? '#0b101c' : '#ffffff'}" stroke-width="2" />
           ${span >= 14 ? `
-            <text x="${midPos.x}" y="${midPos.y + 3.5}" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" filter="url(#textGlow)" style="pointer-events:none; letter-spacing: -0.01em;">
+            <text x="${midPos.x}" y="${midPos.y + 3.5}" text-anchor="middle" font-family="'Pixelify Sans', monospace" font-size="11" font-weight="700" fill="#ffffff" filter="url(#textGlow)" style="pointer-events:none;">
               ${b.title.length > 13 ? b.title.slice(0, 11) + '…' : b.title}
             </text>
           ` : ''}
@@ -1298,13 +1388,8 @@ class DayPlannerController {
       `;
     });
 
-    // Render Drag Selection Preview Arc if user is dragging
-    if (this.app.clockDrag.isDragging) {
-      const startAngle = this.app.clockDrag.startAngle;
-      const curAngle = this.app.clockDrag.currentAngle;
-      const previewPath = this.describeDonutArc(startAngle, curAngle, this.innerRadius, this.outerRadius - 2);
-      svgHtml += `<path d="${previewPath}" fill="#38bdf8" fill-opacity="0.45" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,5" />`;
-    }
+    // Persistent Drag Preview Layer (never destroyed during pointer/touch drag)
+    svgHtml += `<path id="clockDragPreviewArc" d="" fill="#38bdf8" fill-opacity="0.48" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4" style="display:none; pointer-events:none;" />`;
 
     // Render Live Current Time Hand (Needle)
     const now = new Date();
@@ -1315,21 +1400,12 @@ class DayPlannerController {
 
     svgHtml += `
       <!-- Live Needle Hand -->
-      <line x1="${needleHub.x}" y1="${needleHub.y}" x2="${needleEnd.x}" y2="${needleEnd.y}" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" filter="url(#needleGlow)" />
-      <circle cx="${needleEnd.x}" cy="${needleEnd.y}" r="4.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5" />
-      <circle cx="250" cy="250" r="5" fill="#fbbf24" />
+      <line x1="${needleHub.x}" y1="${needleHub.y}" x2="${needleEnd.x}" y2="${needleEnd.y}" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="square" filter="url(#needleGlow)" style="pointer-events:none;" />
+      <rect x="${needleEnd.x - 4}" y="${needleEnd.y - 4}" width="8" height="8" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5" style="pointer-events:none;" />
+      <circle cx="250" cy="250" r="5" fill="#fbbf24" style="pointer-events:none;" />
     `;
 
     this.svg.innerHTML = svgHtml;
-
-    // Attach click handlers on rendered sectors
-    this.svg.querySelectorAll('.clock-sector-group').forEach(el => {
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = el.getAttribute('data-id');
-        this.openModal(id);
-      });
-    });
   }
 
   updateLiveTime() {
@@ -1341,58 +1417,141 @@ class DayPlannerController {
     }
   }
 
-  // Drag interaction on SVG clock (Mouse & Mobile Touch)
-  getMouseAngle(e) {
+  // Extract coordinates, angle & radial distance in SVG 500x500 coordinate space
+  getClockPointerMetrics(e) {
     const rect = this.svg.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) {
+      return { angle: 0, radius: 0, clientX: 0, clientY: 0 };
+    }
     const touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
     const clientX = touch ? touch.clientX : e.clientX;
     const clientY = touch ? touch.clientY : e.clientY;
     const mouseX = clientX - rect.left;
     const mouseY = clientY - rect.top;
-    // Map to SVG coordinate space 0-500
     const svgX = (mouseX / rect.width) * 500;
     const svgY = (mouseY / rect.height) * 500;
     const dx = svgX - this.center;
     const dy = svgY - this.center;
+    const radius = Math.hypot(dx, dy);
 
-    // Angle in degrees where 0 is at top
     let theta = Math.atan2(dy, dx) * 180 / Math.PI;
     let clockAngle = theta + 90;
     if (clockAngle < 0) clockAngle += 360;
-    return clockAngle;
+    return { angle: clockAngle, radius, clientX, clientY };
   }
 
-  onClockMouseDown(e) {
-    const angle = this.getMouseAngle(e);
-    this.app.clockDrag.isDragging = true;
-    this.app.clockDrag.startAngle = angle;
-    this.app.clockDrag.currentAngle = angle;
-    this.renderClockDial();
-  }
+  _updateDragPreviewVisual() {
+    const drag = this.app.clockDrag;
+    const arcEl = document.getElementById('clockDragPreviewArc');
+    const labelEl = document.getElementById('clockCenterLabel');
+    const previewPill = document.getElementById('clockDragTimePreview');
 
-  onClockMouseMove(e) {
-    if (!this.app.clockDrag.isDragging) return;
-    const angle = this.getMouseAngle(e);
-    this.app.clockDrag.currentAngle = angle;
-    this.renderClockDial();
-  }
-
-  onClockMouseUp(e) {
-    if (!this.app.clockDrag.isDragging) return;
-    this.app.clockDrag.isDragging = false;
-    const startAngle = this.app.clockDrag.startAngle;
-    const endAngle = this.app.clockDrag.currentAngle;
-
-    let span = endAngle - startAngle;
-    if (span < 0) span += 360;
-
-    // If dragged at least 15 minutes (3.75 deg), open modal with prefilled times
-    if (span >= 3.75) {
-      const startTime = this.angleToTime(startAngle);
-      const endTime = this.angleToTime(endAngle);
-      this.openModal(null, startTime, endTime);
+    if (!drag.isDragging || !drag.hasMoved || Math.abs(drag.cumulativeSweep) < 2) {
+      if (arcEl) arcEl.style.display = 'none';
+      if (labelEl) labelEl.style.display = 'block';
+      if (previewPill) previewPill.style.display = 'none';
+      return;
     }
-    this.renderClockDial();
+
+    const sweep = Math.max(-358, Math.min(358, drag.cumulativeSweep));
+    let arcStart = drag.startAngle;
+    let arcEnd = (drag.startAngle + sweep + 360) % 360;
+    if (sweep < 0) {
+      arcStart = (drag.startAngle + sweep + 360) % 360;
+      arcEnd = drag.startAngle;
+    }
+
+    if (arcEl) {
+      arcEl.setAttribute('d', this.describeDonutArc(arcStart, arcEnd, this.innerRadius, this.outerRadius - 2));
+      arcEl.style.display = 'block';
+    }
+    if (labelEl) labelEl.style.display = 'none';
+    if (previewPill) {
+      previewPill.textContent = `${this.angleToTime(arcStart)} → ${this.angleToTime(arcEnd)}`;
+      previewPill.style.display = 'block';
+    }
+  }
+
+  onClockPointerDown(e) {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    const m = this.getClockPointerMetrics(e);
+    // Ignore touches dead-center inside clock hub or outside bezel
+    if (m.radius < 72 || m.radius > 248) return;
+
+    if (e.cancelable) e.preventDefault();
+    if (e.pointerId !== undefined && this.svg.setPointerCapture) {
+      try { this.svg.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    const sectorEl = e.target?.closest ? e.target.closest('.clock-sector-group') : null;
+    const tappedSectorId = sectorEl ? sectorEl.getAttribute('data-id') : null;
+
+    this.app.clockDrag = {
+      isDragging: true,
+      pointerId: e.pointerId,
+      startAngle: m.angle,
+      lastAngle: m.angle,
+      currentAngle: m.angle,
+      cumulativeSweep: 0,
+      startX: m.clientX,
+      startY: m.clientY,
+      hasMoved: false,
+      tappedSectorId
+    };
+  }
+
+  onClockPointerMove(e) {
+    const drag = this.app.clockDrag;
+    if (!drag || !drag.isDragging) return;
+    if (drag.pointerId !== undefined && e.pointerId !== undefined && drag.pointerId !== e.pointerId) return;
+    if (e.cancelable) e.preventDefault();
+
+    const m = this.getClockPointerMetrics(e);
+    const moveDist = Math.hypot(m.clientX - drag.startX, m.clientY - drag.startY);
+    if (moveDist >= 8) {
+      drag.hasMoved = true;
+    }
+
+    let delta = m.angle - drag.lastAngle;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    drag.cumulativeSweep += delta;
+    drag.lastAngle = m.angle;
+    drag.currentAngle = m.angle;
+
+    this._updateDragPreviewVisual();
+  }
+
+  onClockPointerUp(e) {
+    const drag = this.app.clockDrag;
+    if (!drag || !drag.isDragging) return;
+    if (drag.pointerId !== undefined && e.pointerId !== undefined && drag.pointerId !== e.pointerId) return;
+
+    if (drag.pointerId !== undefined && this.svg.releasePointerCapture) {
+      try { this.svg.releasePointerCapture(drag.pointerId); } catch (_) {}
+    }
+
+    drag.isDragging = false;
+    const hasMoved = drag.hasMoved;
+    const sweep = Math.max(-358, Math.min(358, drag.cumulativeSweep));
+    const tappedId = drag.tappedSectorId;
+    const startAngle = drag.startAngle;
+
+    this._updateDragPreviewVisual();
+
+    if (hasMoved && Math.abs(sweep) >= 3.75) {
+      let arcStart = startAngle;
+      let arcEnd = (startAngle + sweep + 360) % 360;
+      if (sweep < 0) {
+        arcStart = (startAngle + sweep + 360) % 360;
+        arcEnd = startAngle;
+      }
+      const startTime = this.angleToTime(arcStart);
+      const endTime = this.angleToTime(arcEnd);
+      this.openModal(null, startTime, endTime);
+    } else if (!hasMoved && tappedId) {
+      this.openModal(tappedId);
+    }
   }
 
   renderScheduleList() {
@@ -1401,7 +1560,7 @@ class DayPlannerController {
     const blocks = this.getBlocksForDate();
 
     if (badge) {
-      badge.textContent = `${blocks.length} blocks`;
+      badge.textContent = `${blocks.length} BLOCKS`;
     }
 
     if (!listContainer) return;
@@ -1409,18 +1568,17 @@ class DayPlannerController {
     if (blocks.length === 0) {
       listContainer.innerHTML = `
         <div class="schedule-empty-state">
-          <div class="empty-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-          <div class="empty-text" style="margin-bottom: 12px;">No schedule blocks for this date.</div>
+          <div class="empty-icon">${PIXEL_ICONS.calendar}</div>
+          <div class="empty-text" style="margin-bottom: 12px;">No blocks scheduled for this date.</div>
           <div style="display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
-            <button type="button" class="btn btn-sm btn-dark" onclick="app.planner.openModal()">+ Add Block</button>
-            <button type="button" class="btn btn-sm btn-pill" onclick="app.planner.replicateYesterday()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Replicate Previous</button>
+            <button type="button" class="btn btn-sm btn-dark" onclick="app.planner.openModal()">+ ADD BLOCK</button>
+            <button type="button" class="btn btn-sm btn-pill" onclick="app.planner.replicateYesterday()">${PIXEL_ICONS.bolt} CLONE PREV</button>
           </div>
         </div>
       `;
       return;
     }
 
-    // Populated state matching Image 1
     listContainer.innerHTML = blocks.map(b => `
       <div class="schedule-block-card ${b.completed ? 'is-completed' : ''}" style="border-left-color: ${b.color};">
         <div class="block-left">
@@ -1431,9 +1589,9 @@ class DayPlannerController {
           </div>
         </div>
         <div class="block-right">
-          <span class="block-cat-pill" style="background-color: ${b.color}20; color: ${b.color};">${b.category}</span>
-          <button type="button" class="block-action-icon" title="Edit Block" onclick="event.stopPropagation(); app.planner.openModal('${b.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button type="button" class="block-action-icon text-danger" title="Delete Block" onclick="event.stopPropagation(); app.planner.deleteBlock('${b.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+          <span class="block-cat-pill" style="background-color: ${b.color}20; color: ${b.color}; border: 1px solid ${b.color};">${b.category}</span>
+          <button type="button" class="block-action-icon" title="Edit Block" onclick="event.stopPropagation(); app.planner.openModal('${b.id}')">${PIXEL_ICONS.edit}</button>
+          <button type="button" class="block-action-icon text-danger" title="Delete Block" onclick="event.stopPropagation(); app.planner.deleteBlock('${b.id}')">${PIXEL_ICONS.trash}</button>
         </div>
       </div>
     `).join('');
@@ -1682,7 +1840,7 @@ class DayPlannerController {
     this.app.state.schedule[today].sort((a, b) => a.start.localeCompare(b.start));
     this.app.saveState();
     this.render();
-    this.app.showToast(`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Replicated ${addedCount} block(s) from ${sourceDate}!`, 'success');
+    this.app.showToast(`${PIXEL_ICONS.bolt} Replicated ${addedCount} block(s) from ${sourceDate}!`, 'success');
   }
 }
 
@@ -1799,14 +1957,14 @@ class FinanceController {
     if (!tbody) return;
     tbody.innerHTML = this.app.state.finance.banks.map(b => `
       <tr>
-        <td><strong>${b.name}</strong></td>
-        <td><span class="kpi-badge badge-neutral">${b.type}</span></td>
-        <td>${b.institution}</td>
-        <td class="font-mono"><strong>₹${Number(b.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
-        <td>${b.updated}</td>
-        <td class="text-right">
-          <button type="button" class="block-action-icon" title="Edit Account" onclick="event.stopPropagation(); app.finance.openModal('bank', '${b.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button type="button" class="block-action-icon text-danger" title="Delete Account" onclick="event.stopPropagation(); app.finance.deleteItem('banks', '${b.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+        <td data-label="Account"><strong>${b.name}</strong></td>
+        <td data-label="Type"><span class="kpi-badge badge-neutral">${b.type}</span></td>
+        <td data-label="Institution">${b.institution}</td>
+        <td data-label="Balance" class="font-mono"><strong>₹${Number(b.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
+        <td data-label="Updated">${b.updated}</td>
+        <td data-label="Actions" class="text-right">
+          <button type="button" class="block-action-icon" title="Edit Account" onclick="event.stopPropagation(); app.finance.openModal('bank', '${b.id}')">${PIXEL_ICONS.edit}</button>
+          <button type="button" class="block-action-icon text-danger" title="Delete Account" onclick="event.stopPropagation(); app.finance.deleteItem('banks', '${b.id}')">${PIXEL_ICONS.trash}</button>
         </td>
       </tr>
     `).join('');
@@ -1817,15 +1975,15 @@ class FinanceController {
     if (!tbody) return;
     tbody.innerHTML = this.app.state.finance.loans.map(l => `
       <tr>
-        <td><strong>${l.name}</strong></td>
-        <td>${l.lender}</td>
-        <td class="font-mono text-danger"><strong>₹${Number(l.emi).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong> / mo</td>
-        <td class="font-mono">${l.dueDate}</td>
-        <td class="font-mono">₹${Number(l.remaining).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-        <td><span class="kpi-badge badge-warning">${l.status}</span></td>
-        <td class="text-right">
-          <button type="button" class="block-action-icon" title="Edit Loan" onclick="event.stopPropagation(); app.finance.openModal('loan', '${l.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button type="button" class="block-action-icon text-danger" title="Delete Loan" onclick="event.stopPropagation(); app.finance.deleteItem('loans', '${l.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+        <td data-label="Loan"><strong>${l.name}</strong></td>
+        <td data-label="Lender">${l.lender}</td>
+        <td data-label="Monthly EMI" class="font-mono text-danger"><strong>₹${Number(l.emi).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong> / mo</td>
+        <td data-label="Due Date" class="font-mono">${l.dueDate}</td>
+        <td data-label="Remaining" class="font-mono">₹${Number(l.remaining).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td data-label="Status"><span class="kpi-badge badge-warning">${l.status}</span></td>
+        <td data-label="Actions" class="text-right">
+          <button type="button" class="block-action-icon" title="Edit Loan" onclick="event.stopPropagation(); app.finance.openModal('loan', '${l.id}')">${PIXEL_ICONS.edit}</button>
+          <button type="button" class="block-action-icon text-danger" title="Delete Loan" onclick="event.stopPropagation(); app.finance.deleteItem('loans', '${l.id}')">${PIXEL_ICONS.trash}</button>
         </td>
       </tr>
     `).join('');
@@ -1838,20 +1996,22 @@ class FinanceController {
       const utilPct = Math.round((c.balance / c.limit) * 100);
       return `
         <tr>
-          <td><strong>${c.name}</strong></td>
-          <td class="font-mono text-danger"><strong>₹${Number(c.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
-          <td class="font-mono">₹${Number(c.minDue).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-          <td class="font-mono">${c.dueDate}</td>
-          <td>
-            <div style="font-size: 11px; margin-bottom: 2px;">${utilPct}% (₹${c.limit.toLocaleString('en-IN')} Limit)</div>
-            <div class="mini-progress-track">
-              <div class="mini-progress-fill" style="width: ${utilPct}%; background-color: ${utilPct > 30 ? '#ef4444' : '#10b981'};"></div>
+          <td data-label="Card"><strong>${c.name}</strong></td>
+          <td data-label="Statement Bal" class="font-mono text-danger"><strong>₹${Number(c.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
+          <td data-label="Min Due" class="font-mono">₹${Number(c.minDue).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+          <td data-label="Due Date" class="font-mono">${c.dueDate}</td>
+          <td data-label="Utilization">
+            <div style="width: 100%; max-width: 170px;">
+              <div style="font-size: 11px; margin-bottom: 3px;">${utilPct}% (₹${c.limit.toLocaleString('en-IN')})</div>
+              <div class="mini-progress-track">
+                <div class="mini-progress-fill" style="width: ${utilPct}%; background-color: ${utilPct > 30 ? '#ef4444' : '#10b981'};"></div>
+              </div>
             </div>
           </td>
-          <td><span class="kpi-badge badge-neutral">${c.status}</span></td>
-          <td class="text-right">
-            <button type="button" class="block-action-icon" title="Edit Card" onclick="event.stopPropagation(); app.finance.openModal('card', '${c.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-            <button type="button" class="block-action-icon text-danger" title="Delete Card" onclick="event.stopPropagation(); app.finance.deleteItem('cards', '${c.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+          <td data-label="Status"><span class="kpi-badge badge-neutral">${c.status}</span></td>
+          <td data-label="Actions" class="text-right">
+            <button type="button" class="block-action-icon" title="Edit Card" onclick="event.stopPropagation(); app.finance.openModal('card', '${c.id}')">${PIXEL_ICONS.edit}</button>
+            <button type="button" class="block-action-icon text-danger" title="Delete Card" onclick="event.stopPropagation(); app.finance.deleteItem('cards', '${c.id}')">${PIXEL_ICONS.trash}</button>
           </td>
         </tr>
       `;
@@ -1863,15 +2023,15 @@ class FinanceController {
     if (!tbody) return;
     tbody.innerHTML = this.app.state.finance.inflows.map(inf => `
       <tr>
-        <td><strong>${inf.source}</strong></td>
-        <td><span class="kpi-badge badge-info">${inf.category}</span></td>
-        <td class="font-mono text-success"><strong>+₹${Number(inf.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
-        <td class="font-mono">${inf.expectedDate}</td>
-        <td><span class="kpi-badge badge-success">${inf.probability}</span></td>
-        <td>${inf.status}</td>
-        <td class="text-right">
-          <button type="button" class="block-action-icon" title="Edit Inflow" onclick="event.stopPropagation(); app.finance.openModal('inflow', '${inf.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button type="button" class="block-action-icon text-danger" title="Delete Inflow" onclick="event.stopPropagation(); app.finance.deleteItem('inflows', '${inf.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+        <td data-label="Source"><strong>${inf.source}</strong></td>
+        <td data-label="Category"><span class="kpi-badge badge-info">${inf.category}</span></td>
+        <td data-label="Amount" class="font-mono text-success"><strong>+₹${Number(inf.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
+        <td data-label="Expected Date" class="font-mono">${inf.expectedDate}</td>
+        <td data-label="Probability"><span class="kpi-badge badge-success">${inf.probability}</span></td>
+        <td data-label="Status">${inf.status}</td>
+        <td data-label="Actions" class="text-right">
+          <button type="button" class="block-action-icon" title="Edit Inflow" onclick="event.stopPropagation(); app.finance.openModal('inflow', '${inf.id}')">${PIXEL_ICONS.edit}</button>
+          <button type="button" class="block-action-icon text-danger" title="Delete Inflow" onclick="event.stopPropagation(); app.finance.deleteItem('inflows', '${inf.id}')">${PIXEL_ICONS.trash}</button>
         </td>
       </tr>
     `).join('');
@@ -1882,15 +2042,15 @@ class FinanceController {
     if (!tbody) return;
     tbody.innerHTML = this.app.state.finance.expenses.map(exp => `
       <tr>
-        <td><strong>${exp.title}</strong></td>
-        <td><span class="kpi-badge badge-neutral">${exp.category}</span></td>
-        <td class="font-mono text-danger"><strong>₹${Number(exp.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
-        <td class="font-mono">${exp.dueDate}</td>
-        <td>${exp.recurrence}</td>
-        <td><span class="kpi-badge badge-warning">${exp.status}</span></td>
-        <td class="text-right">
-          <button type="button" class="block-action-icon" title="Edit Expense" onclick="event.stopPropagation(); app.finance.openModal('expense', '${exp.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button type="button" class="block-action-icon text-danger" title="Delete Expense" onclick="event.stopPropagation(); app.finance.deleteItem('expenses', '${exp.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+        <td data-label="Expense"><strong>${exp.title}</strong></td>
+        <td data-label="Category"><span class="kpi-badge badge-neutral">${exp.category}</span></td>
+        <td data-label="Amount Due" class="font-mono text-danger"><strong>₹${Number(exp.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
+        <td data-label="Due Date" class="font-mono">${exp.dueDate}</td>
+        <td data-label="Recurrence">${exp.recurrence}</td>
+        <td data-label="Status"><span class="kpi-badge badge-warning">${exp.status}</span></td>
+        <td data-label="Actions" class="text-right">
+          <button type="button" class="block-action-icon" title="Edit Expense" onclick="event.stopPropagation(); app.finance.openModal('expense', '${exp.id}')">${PIXEL_ICONS.edit}</button>
+          <button type="button" class="block-action-icon text-danger" title="Delete Expense" onclick="event.stopPropagation(); app.finance.deleteItem('expenses', '${exp.id}')">${PIXEL_ICONS.trash}</button>
         </td>
       </tr>
     `).join('');
@@ -1903,19 +2063,19 @@ class FinanceController {
       const isAffordable = currentNetSurplus >= w.cost;
       return `
         <tr>
-          <td><strong>${w.item}</strong></td>
-          <td><span class="priority-tag ${w.priority === 'High' ? 'priority-high' : 'priority-medium'}">${w.priority}</span></td>
-          <td class="font-mono"><strong>₹${Number(w.cost).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
-          <td>${w.category}</td>
-          <td class="font-mono">${w.targetDate}</td>
-          <td>
+          <td data-label="Item"><strong>${w.item}</strong></td>
+          <td data-label="Priority"><span class="priority-tag ${w.priority === 'High' ? 'priority-high' : 'priority-medium'}">${w.priority}</span></td>
+          <td data-label="Cost" class="font-mono"><strong>₹${Number(w.cost).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
+          <td data-label="Category">${w.category}</td>
+          <td data-label="Target Date" class="font-mono">${w.targetDate}</td>
+          <td data-label="Affordability">
             <span class="kpi-badge ${isAffordable ? 'badge-success' : 'badge-danger'}">
-              ${isAffordable ? '✓ Covered by Surplus' : '⏳ Exceeds Safe Buffer'}
+              ${isAffordable ? '✓ COVERED' : '! ABOVE BUFFER'}
             </span>
           </td>
-          <td class="text-right">
-            <button type="button" class="block-action-icon text-danger" title="Delete Item" onclick="event.stopPropagation(); app.finance.deleteItem('wishlist', '${w.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
-          <button type="button" class="block-action-icon" title="Edit" onclick="event.stopPropagation(); app.finance.openModal('wishlist', '${w.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <td data-label="Actions" class="text-right">
+            <button type="button" class="block-action-icon" title="Edit" onclick="event.stopPropagation(); app.finance.openModal('wishlist', '${w.id}')">${PIXEL_ICONS.edit}</button>
+            <button type="button" class="block-action-icon text-danger" title="Delete Item" onclick="event.stopPropagation(); app.finance.deleteItem('wishlist', '${w.id}')">${PIXEL_ICONS.trash}</button>
           </td>
         </tr>
       `;
@@ -2322,10 +2482,10 @@ class FinanceController {
         btn.innerHTML = `<span class="ai-copy-icon">✓</span><span class="ai-copy-text">Copied for AI!</span>`;
         setTimeout(() => {
           btn.classList.remove('copied');
-          btn.innerHTML = `<span class="ai-copy-icon"></span><span class="ai-copy-text">Copy for AI Advisor</span>`;
+          btn.innerHTML = `<span class="ai-copy-icon">${PIXEL_ICONS.bolt}</span><span class="ai-copy-text">Copy for AI Advisor</span>`;
         }, 2500);
       }
-      this.app.showToast(' Financial prompt copied! Paste into ChatGPT, Claude, or Gemini for advice.', 'success');
+      this.app.showToast('Financial prompt copied! Paste into ChatGPT, Claude, or Gemini for advice.', 'success');
     };
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2393,9 +2553,9 @@ class FinanceController {
       if (btnIcon) btnIcon.textContent = '✓';
       setTimeout(() => {
         if (btnText) btnText.textContent = 'Copy Prompt to Clipboard';
-        if (btnIcon) btnIcon.textContent = '';
+        if (btnIcon) btnIcon.innerHTML = PIXEL_ICONS.bolt;
       }, 2200);
-      this.app.showToast(' Copied to clipboard! Ready to paste into AI.', 'success');
+      this.app.showToast('Copied to clipboard! Ready to paste into AI.', 'success');
     };
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2518,8 +2678,8 @@ class GoalsController {
               </div>
             </div>
             <div class="goal-actions-group">
-              <button type="button" class="goal-icon-btn" title="Edit Goal" onclick="event.stopPropagation(); app.goals.openModal('${g.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-              <button type="button" class="goal-icon-btn text-danger" title="Delete Goal" onclick="event.stopPropagation(); app.goals.deleteGoal('${g.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+              <button type="button" class="goal-icon-btn" title="Edit Goal" onclick="event.stopPropagation(); app.goals.openModal('${g.id}')">${PIXEL_ICONS.edit}</button>
+              <button type="button" class="goal-icon-btn text-danger" title="Delete Goal" onclick="event.stopPropagation(); app.goals.deleteGoal('${g.id}')">${PIXEL_ICONS.trash}</button>
             </div>
           </div>
 
@@ -2579,45 +2739,41 @@ class GoalsController {
             </ul>
           </div>
 
-          <!-- DOCS & ATTACHMENTS Card (Matching Image 3) -->
+          <!-- DOCS & ATTACHMENTS Card -->
           <div class="goal-inner-card">
             <div class="goal-inner-header">
               <div class="goal-inner-title-wrap">
-                <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>
-                <span>DOCS & ATTACHMENTS</span>
+                <span>${PIXEL_ICONS.upload}</span>
+                <span>DOCS &amp; ATTACHMENTS</span>
                 <span class="kpi-badge badge-neutral" style="font-size:10px;">${(g.attachments || []).length}</span>
               </div>
               <div class="goal-inner-actions">
-                <label class="btn btn-pill btn-sm btn-upload-direct" title="Quick 1-click upload from your computer">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg> Upload File
+                <label class="btn btn-pill btn-sm btn-upload-direct" title="Upload file from device">
+                  ${PIXEL_ICONS.upload} UPLOAD FILE
                   <input type="file" style="display:none;" onchange="app.goals.handleDirectUpload('${g.id}', this)">
                 </label>
-                <button type="button" class="btn btn-pill btn-sm" onclick="app.goals.openAttachModal('${g.id}')">+ Link / More</button>
+                <button type="button" class="btn btn-pill btn-sm" onclick="app.goals.openAttachModal('${g.id}')">+ LINK</button>
               </div>
             </div>
             <div class="goal-docs-list">
               ${(!g.attachments || g.attachments.length === 0) ? `
-                <div class="doc-empty-msg">No documents attached yet. Click <strong>Upload File</strong> to attach any file from your computer or <strong>+ Link / More</strong> for Notion / web docs.</div>
+                <div class="doc-empty-msg">No documents attached yet. Tap <strong>UPLOAD FILE</strong> or <strong>+ LINK</strong>.</div>
               ` : g.attachments.map((att, attIdx) => {
                 const badgeClass = `doc-badge-${(att.type || 'link').toLowerCase()}`;
-                const isData = att.url && att.url.startsWith('data:');
+                const hasLocalData = (att.url && (att.url.startsWith('data:') || att.url.startsWith('vault://'))) || att.storedInVault;
                 return `
-                  <div class="goal-doc-item" onclick="app.goals.openAttachment('${g.id}', ${attIdx})" title="Click to open ${att.title}">
+                  <div class="goal-doc-item" onclick="app.goals.openAttachment('${g.id}', ${attIdx})" title="Tap to open ${att.title}">
                     <div class="doc-info">
                       <span class="doc-type-badge ${badgeClass}">${att.type || 'Doc'}</span>
                       <span class="doc-title-text" title="${att.title}">${att.title}</span>
                       ${att.size ? `<span class="doc-size-tag">${this.formatBytes(att.size)}</span>` : ''}
                     </div>
                     <div class="doc-actions" onclick="event.stopPropagation()">
-                      <button type="button" class="doc-action-btn" title="Open Document" onclick="app.goals.openAttachment('${g.id}', ${attIdx})">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                      </button>
-                      ${isData ? `
-                        <button type="button" class="doc-action-btn" title="Download to Computer" onclick="app.goals.downloadAttachment('${g.id}', ${attIdx}, event)">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        </button>
+                      <button type="button" class="doc-action-btn" title="Open" onclick="app.goals.openAttachment('${g.id}', ${attIdx})">${PIXEL_ICONS.open}</button>
+                      ${hasLocalData ? `
+                        <button type="button" class="doc-action-btn" title="Download" onclick="app.goals.downloadAttachment('${g.id}', ${attIdx}, event)">${PIXEL_ICONS.download}</button>
                       ` : ''}
-                      <button type="button" class="doc-action-btn text-danger" title="Remove Attachment" onclick="app.goals.deleteAttachment('${g.id}', ${attIdx})">✕</button>
+                      <button type="button" class="doc-action-btn text-danger" title="Remove" onclick="app.goals.deleteAttachment('${g.id}', ${attIdx})">✕</button>
                     </div>
                   </div>
                 `;
@@ -2862,29 +3018,33 @@ class GoalsController {
     return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
-  handleDirectUpload(goalId, inputEl) {
+  async handleDirectUpload(goalId, inputEl) {
     const file = inputEl.files?.[0];
     if (!file) return;
 
-    const maxSize = 4 * 1024 * 1024;
+    const maxSize = 25 * 1024 * 1024;
     if (file.size > maxSize) {
-      this.app.showToast(`File is too large (${(file.size / (1024 * 1024)).toFixed(1)}MB). Limit is 4MB for widget storage. Please use a cloud link instead.`, 'warning');
+      this.app.showToast(`File too large (${(file.size / (1024 * 1024)).toFixed(1)}MB). Max limit is 25MB.`, 'warning');
       inputEl.value = '';
       return;
     }
 
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const dataUrl = e.target.result;
       const type = this.detectFileType(file.name, file.type);
       const goal = this.app.state.goals.find(g => g.id === goalId);
       if (goal) {
         if (!goal.attachments) goal.attachments = [];
+        const attId = 'att-' + Date.now();
+        await FileVault.put(attId, dataUrl, file.name, file.type || '');
         goal.attachments.push({
-          id: 'att-' + Date.now(),
+          id: attId,
           title: file.name,
           fileName: file.name,
-          url: dataUrl,
+          mimeType: file.type || '',
+          url: `vault://${attId}`,
+          storedInVault: true,
           type: type,
           size: file.size,
           uploadedAt: new Date().toISOString()
@@ -2903,9 +3063,9 @@ class GoalsController {
 
   processFileForModal(file) {
     if (!file) return;
-    const maxSize = 4 * 1024 * 1024;
+    const maxSize = 25 * 1024 * 1024;
     if (file.size > maxSize) {
-      this.app.showToast(`File (${(file.size / (1024 * 1024)).toFixed(1)}MB) exceeds 4MB widget storage limit. Please paste a cloud link instead.`, 'warning');
+      this.app.showToast(`File (${(file.size / (1024 * 1024)).toFixed(1)}MB) exceeds 25MB limit.`, 'warning');
       return;
     }
 
@@ -2915,6 +3075,7 @@ class GoalsController {
       const type = this.detectFileType(file.name, file.type);
       this.selectedModalFile = {
         name: file.name,
+        mimeType: file.type || '',
         size: file.size,
         type: type,
         dataUrl: dataUrl
@@ -3020,7 +3181,7 @@ class GoalsController {
     this.clearModalFile();
   }
 
-  saveAttachment() {
+  async saveAttachment() {
     const goal = this.app.state.goals.find(g => g.id === this.app.activeGoalId);
     if (!goal) {
       this.app.showToast('No active goal selected', 'danger');
@@ -3030,17 +3191,22 @@ class GoalsController {
 
     if (this.currentAttachTab === 'upload') {
       if (!this.selectedModalFile) {
-        this.app.showToast('Please choose a file or switch to Paste Link', 'warning');
+        this.app.showToast('Please choose a file or switch to Web Link', 'warning');
         return;
       }
       const titleInput = document.getElementById('attachModalFileTitle');
       const title = (titleInput?.value.trim()) || this.selectedModalFile.name;
+      const attId = 'att-' + Date.now();
+
+      await FileVault.put(attId, this.selectedModalFile.dataUrl, this.selectedModalFile.name, this.selectedModalFile.mimeType || '');
 
       goal.attachments.push({
-        id: 'att-' + Date.now(),
+        id: attId,
         title: title,
         fileName: this.selectedModalFile.name,
-        url: this.selectedModalFile.dataUrl,
+        mimeType: this.selectedModalFile.mimeType || '',
+        url: `vault://${attId}`,
+        storedInVault: true,
         type: this.selectedModalFile.type,
         size: this.selectedModalFile.size,
         uploadedAt: new Date().toISOString()
@@ -3049,7 +3215,7 @@ class GoalsController {
       this.closeAttachModal();
       this.app.saveState();
       this.render();
-      this.app.showToast(`Attached "${title}" successfully`, 'success');
+      this.app.showToast(`Attached "${title}"`, 'success');
     } else {
       const urlInput = document.getElementById('attachModalUrl');
       let url = (urlInput?.value || '').trim();
@@ -3077,113 +3243,292 @@ class GoalsController {
       this.closeAttachModal();
       this.app.saveState();
       this.render();
-      this.app.showToast(`Attached "${title}" successfully`, 'success');
+      this.app.showToast(`Attached "${title}"`, 'success');
     }
   }
 
-  openAttachment(goalId, attIndex) {
+  async _resolveAttachmentData(att) {
+    if (!att) return null;
+    if (att.url && att.url.startsWith('data:')) {
+      return att.url;
+    }
+    if ((att.url && att.url.startsWith('vault://')) || att.storedInVault) {
+      const vaultKey = att.url && att.url.startsWith('vault://') ? att.url.replace('vault://', '') : att.id;
+      const rec = await FileVault.get(vaultKey);
+      if (rec && rec.dataUrl) return rec.dataUrl;
+    }
+    const fallbackRec = await FileVault.get(att.id);
+    return fallbackRec ? fallbackRec.dataUrl : null;
+  }
+
+  _extractMime(dataUrl, att) {
+    if (att?.mimeType) return att.mimeType;
+    if (dataUrl && dataUrl.startsWith('data:')) {
+      const match = dataUrl.split(',')[0].match(/:(.*?);/);
+      if (match && match[1]) return match[1];
+    }
+    const name = (att?.fileName || att?.title || '').toLowerCase();
+    if (name.endsWith('.pdf')) return 'application/pdf';
+    if (name.endsWith('.png')) return 'image/png';
+    if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'image/jpeg';
+    if (name.endsWith('.webp')) return 'image/webp';
+    if (name.endsWith('.txt') || name.endsWith('.md') || name.endsWith('.csv') || name.endsWith('.json')) return 'text/plain';
+    if (name.endsWith('.doc') || name.endsWith('.docx')) return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    if (name.endsWith('.xls') || name.endsWith('.xlsx')) return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    return 'application/octet-stream';
+  }
+
+  _dataUrlToBlobUrl(dataUrl, mime) {
+    const parts = dataUrl.split(',');
+    const bstr = atob(parts[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) u8arr[n] = bstr.charCodeAt(n);
+    const blob = new Blob([u8arr], { type: mime });
+    return URL.createObjectURL(blob);
+  }
+
+  async openAttachment(goalId, attIndex) {
     const goal = this.app.state.goals.find(g => g.id === goalId);
     if (!goal || !goal.attachments || !goal.attachments[attIndex]) return;
     const att = goal.attachments[attIndex];
 
-    // 1. Check for empty or dummy placeholder '#'
-    if (!att.url || att.url === '#' || att.url.trim() === '') {
-      this.app.showToast(`"${att.title}" is a demo placeholder. Click ""Upload" or "+ Link" to attach your real files.`, 'info');
-      return;
-    }
-
-    // 2. Check for prohibited local file path
-    if (att.url.startsWith('file:///')) {
-      this.app.showToast('Browser security blocks direct file:// paths. Please use "<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg> Upload File" to attach files directly!', 'warning');
-      return;
-    }
-
-    // 3. Data URL (Local uploaded file)
-    if (att.url.startsWith('data:')) {
+    // External Web Link
+    if (att.url && (att.url.startsWith('http://') || att.url.startsWith('https://'))) {
       try {
-        const parts = att.url.split(',');
-        const mime = parts[0].match(/:(.*?);/)?.[1] || 'application/octet-stream';
-        const bstr = atob(parts[1]);
-        let n = bstr.length;
-        const u8arr = new Uint8Array(n);
-        while (n--) {
-          u8arr[n] = bstr.charCodeAt(n);
-        }
-        const blob = new Blob([u8arr], { type: mime });
-        const blobUrl = URL.createObjectURL(blob);
-
-        if (mime.includes('pdf') || mime.startsWith('image/') || mime.includes('text/plain')) {
-          const newWin = window.open(blobUrl, '_blank');
-          if (!newWin || newWin.closed || typeof newWin.closed === 'undefined') {
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = att.fileName || att.title;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            this.app.showToast(`Downloaded "${att.title}"`, 'success');
-          }
-        } else {
-          const a = document.createElement('a');
-          a.href = blobUrl;
-          a.download = att.fileName || att.title;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          this.app.showToast(`Downloaded "${att.title}"`, 'success');
-        }
-
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-        return;
-      } catch (err) {
-        console.error('Failed to open Data URL as Blob:', err);
-        const a = document.createElement('a');
-        a.href = att.url;
-        a.download = att.fileName || att.title;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        return;
+        window.open(att.url.trim(), '_blank', 'noopener,noreferrer');
+      } catch (e) {
+        window.location.href = att.url.trim();
       }
+      return;
     }
 
-    // 4. Web URL (Notion, Google Drive, Figma, websites)
-    let cleanUrl = att.url.trim();
-    if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
-      cleanUrl = 'https://' + cleanUrl;
+    const dataUrl = await this._resolveAttachmentData(att);
+
+    if (!dataUrl) {
+      // Sample placeholder or stripped file prompt
+      this._openViewerModal({
+        att,
+        dataUrl: null,
+        mime: '',
+        mode: 'empty'
+      });
+      return;
     }
 
-    try {
-      const win = window.open(cleanUrl, '_blank', 'noopener,noreferrer');
-      if (!win) {
-        const a = document.createElement('a');
-        a.href = cleanUrl;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+    const mime = this._extractMime(dataUrl, att);
+    const isImage = mime.startsWith('image/') || att.type === 'Image';
+    const isText = mime.startsWith('text/') || mime === 'application/json' || ['txt', 'md', 'csv', 'json', 'js', 'ts', 'html', 'css', 'py', 'sql'].includes((att.fileName || att.title || '').split('.').pop()?.toLowerCase());
+
+    if (isImage) {
+      this._openViewerModal({ att, dataUrl, mime, mode: 'image' });
+    } else if (isText) {
+      let decodedText = '';
+      try {
+        const base64 = dataUrl.split(',')[1] || '';
+        const bin = atob(base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        decodedText = new TextDecoder().decode(bytes);
+      } catch (e) {
+        decodedText = 'Unable to decode text preview.';
       }
-    } catch (e) {
-      window.location.href = cleanUrl;
+      this._openViewerModal({ att, dataUrl, mime, mode: 'text', text: decodedText });
+    } else {
+      // PDF / Word / Excel / Binary Doc
+      this._openViewerModal({ att, dataUrl, mime, mode: 'doc' });
     }
   }
 
-  downloadAttachment(goalId, attIndex, event) {
+  _openViewerModal({ att, dataUrl, mime, mode, text = '' }) {
+    const modal = document.getElementById('attachmentViewerModal');
+    const titleEl = document.getElementById('viewerTitle');
+    const badgeEl = document.getElementById('viewerTypeBadge');
+    const bodyEl = document.getElementById('viewerBody');
+    const zoomControls = document.getElementById('viewerZoomControls');
+    const dlBtn = document.getElementById('viewerDownloadBtn');
+    const extBtn = document.getElementById('viewerOpenExternalBtn');
+    if (!modal || !bodyEl) return;
+
+    this._viewerState = { att, dataUrl, mime, zoom: 1, blobUrl: null };
+    if (titleEl) titleEl.textContent = att.title || att.fileName || 'Document';
+    if (badgeEl) {
+      badgeEl.textContent = (att.type || 'FILE').toUpperCase();
+      badgeEl.className = `doc-type-badge doc-badge-${(att.type || 'link').toLowerCase()}`;
+    }
+
+    if (zoomControls) zoomControls.style.display = mode === 'image' ? 'flex' : 'none';
+    if (dlBtn) dlBtn.style.display = dataUrl ? 'inline-flex' : 'none';
+    if (extBtn) extBtn.style.display = dataUrl ? 'inline-flex' : 'none';
+
+    if (mode === 'image') {
+      bodyEl.innerHTML = `
+        <div class="viewer-image-stage" id="viewerImageStage">
+          <img id="viewerImgEl" src="${dataUrl}" alt="${att.title}" style="transform: scale(1);">
+        </div>
+      `;
+      this.resetZoomViewer();
+    } else if (mode === 'text') {
+      const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      bodyEl.innerHTML = `<pre class="viewer-text-pre">${escaped}</pre>`;
+    } else if (mode === 'doc') {
+      const isAndroidBridge = !!(window.PandaAndroid && typeof window.PandaAndroid.openBase64File === 'function');
+      let desktopPdfPreview = '';
+      if (!isAndroidBridge && mime.includes('pdf')) {
+        try {
+          const bUrl = this._dataUrlToBlobUrl(dataUrl, mime);
+          this._viewerState.blobUrl = bUrl;
+          desktopPdfPreview = `<iframe src="${bUrl}" style="width:100%; height:100%; border:2px solid var(--border-color); background:#fff;"></iframe>`;
+        } catch (e) {}
+      }
+
+      if (desktopPdfPreview) {
+        bodyEl.innerHTML = desktopPdfPreview;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="viewer-doc-card">
+            <span class="doc-type-badge doc-badge-${(att.type || 'doc').toLowerCase()}" style="font-size:13px; padding:4px 10px;">${(att.type || 'DOC').toUpperCase()}</span>
+            <h4 style="margin:0; font-family:var(--font-mono); font-size:14px; word-break:break-word;">${att.fileName || att.title}</h4>
+            ${att.size ? `<div style="font-size:12px; color:var(--text-muted);">${this.formatBytes(att.size)}</div>` : ''}
+            <p style="font-size:12.5px; color:var(--text-secondary); margin:4px 0;">Tap <strong>OPEN IN APP</strong> to view using your phone's PDF/Doc viewer, or <strong>SAVE FILE</strong> to Downloads.</p>
+          </div>
+        `;
+      }
+    } else {
+      bodyEl.innerHTML = `
+        <div class="viewer-doc-card">
+          <span class="doc-type-badge badge-neutral">${(att.type || 'DOC').toUpperCase()}</span>
+          <h4 style="margin:0; font-family:var(--font-mono); font-size:14px;">${att.title}</h4>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin:0;">
+            This is a starter placeholder item. Remove it or tap <strong>UPLOAD FILE</strong> inside Goals to attach your actual file.
+          </p>
+        </div>
+      `;
+    }
+
+    try { history.pushState({ modal: 'viewer' }, ''); } catch (e) {}
+    modal.classList.add('active');
+  }
+
+  zoomViewer(delta) {
+    if (!this._viewerState) return;
+    const next = Math.max(0.5, Math.min(4.0, (this._viewerState.zoom || 1) + delta));
+    this._viewerState.zoom = next;
+    const img = document.getElementById('viewerImgEl');
+    const lbl = document.getElementById('viewerZoomLabel');
+    if (img) {
+      img.style.transform = `scale(${next})`;
+      img.style.margin = next > 1 ? `${Math.round((next - 1) * 35)}%` : '0';
+    }
+    if (lbl) lbl.textContent = `${Math.round(next * 100)}%`;
+  }
+
+  resetZoomViewer() {
+    if (!this._viewerState) return;
+    this._viewerState.zoom = 1;
+    const img = document.getElementById('viewerImgEl');
+    const lbl = document.getElementById('viewerZoomLabel');
+    if (img) {
+      img.style.transform = 'scale(1)';
+      img.style.margin = '0';
+    }
+    if (lbl) lbl.textContent = '100%';
+  }
+
+  openExternalViewed() {
+    if (!this._viewerState || !this._viewerState.dataUrl) return;
+    const { att, dataUrl, mime } = this._viewerState;
+    const fileName = att.fileName || att.title || 'document';
+
+    if (window.PandaAndroid && typeof window.PandaAndroid.openBase64File === 'function') {
+      const ok = window.PandaAndroid.openBase64File(dataUrl, mime, fileName);
+      if (!ok) {
+        this.app.showToast('No viewer app found. Saving file instead...', 'info');
+        this.downloadCurrentViewed();
+      }
+      return;
+    }
+
+    try {
+      const bUrl = this._dataUrlToBlobUrl(dataUrl, mime);
+      window.open(bUrl, '_blank');
+      setTimeout(() => URL.revokeObjectURL(bUrl), 60000);
+    } catch (e) {
+      this.downloadCurrentViewed();
+    }
+  }
+
+  downloadCurrentViewed() {
+    if (!this._viewerState || !this._viewerState.dataUrl) return;
+    const { att, dataUrl, mime } = this._viewerState;
+    const fileName = att.fileName || att.title || 'document';
+
+    if (window.PandaAndroid && typeof window.PandaAndroid.saveBase64ToDownloads === 'function') {
+      const savedPath = window.PandaAndroid.saveBase64ToDownloads(dataUrl, mime, fileName);
+      if (savedPath) {
+        this.app.showToast(`Saved to ${savedPath}`, 'success');
+      } else {
+        this.app.showToast('Failed to save file to Downloads', 'danger');
+      }
+      return;
+    }
+
+    try {
+      const bUrl = this._dataUrlToBlobUrl(dataUrl, mime);
+      const a = document.createElement('a');
+      a.href = bUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(bUrl), 30000);
+      this.app.showToast(`Downloaded "${fileName}"`, 'success');
+    } catch (e) {
+      this.app.showToast('Unable to download file', 'danger');
+    }
+  }
+
+  closeViewer(fromPopState = false) {
+    const modal = document.getElementById('attachmentViewerModal');
+    if (modal) modal.classList.remove('active');
+    if (this._viewerState?.blobUrl) {
+      try { URL.revokeObjectURL(this._viewerState.blobUrl); } catch (e) {}
+    }
+    this._viewerState = null;
+    const bodyEl = document.getElementById('viewerBody');
+    if (bodyEl) bodyEl.innerHTML = '';
+    if (!fromPopState && history.state && history.state.modal === 'viewer') {
+      try { history.back(); } catch (e) {}
+    }
+  }
+
+  async downloadAttachment(goalId, attIndex, event) {
     if (event) event.stopPropagation();
     const goal = this.app.state.goals.find(g => g.id === goalId);
     if (!goal || !goal.attachments || !goal.attachments[attIndex]) return;
     const att = goal.attachments[attIndex];
+    const dataUrl = await this._resolveAttachmentData(att);
 
-    if (!att.url || att.url === '#') {
-      this.app.showToast('No file content to download for this item.', 'info');
+    if (!dataUrl) {
+      this.app.showToast('No file data to save for this item.', 'info');
+      return;
+    }
+
+    const mime = this._extractMime(dataUrl, att);
+    const fileName = att.fileName || att.title || 'document';
+    if (window.PandaAndroid && typeof window.PandaAndroid.saveBase64ToDownloads === 'function') {
+      const savedPath = window.PandaAndroid.saveBase64ToDownloads(dataUrl, mime, fileName);
+      if (savedPath) {
+        this.app.showToast(`Saved to ${savedPath}`, 'success');
+      } else {
+        this.app.showToast('Failed to save file', 'danger');
+      }
       return;
     }
 
     const a = document.createElement('a');
-    a.href = att.url;
-    a.download = att.fileName || att.title;
-    a.target = '_blank';
+    a.href = dataUrl;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -3192,7 +3537,8 @@ class GoalsController {
   deleteAttachment(goalId, attIndex) {
     const goal = this.app.state.goals.find(g => g.id === goalId);
     if (goal && goal.attachments) {
-      goal.attachments.splice(attIndex, 1);
+      const removed = goal.attachments.splice(attIndex, 1)[0];
+      if (removed?.id) FileVault.remove(removed.id);
       this.app.saveState();
       this.render();
       this.app.showToast('Attachment removed', 'info');
@@ -3298,19 +3644,24 @@ class HabitsController {
     if (!container) return;
 
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const weekdayLookup = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const refDate = this.app.parseDateKey(this.app.state.selectedDate || this.app.getTodayDateKey());
+    const todayShort = weekdayLookup[refDate.getDay()];
 
     container.innerHTML = this.app.state.habits.map(h => `
       <div class="habit-card">
         <div class="habit-card-header">
           <div>
             <h3 class="habit-name">${h.name}</h3>
-            <span class="habit-category-pill">${h.category} • ${h.frequency}</span>
+            <span class="habit-category-pill">${h.category} / ${h.frequency}</span>
           </div>
           <div class="habit-streak-display">
-            <span class="streak-count-badge" title="Active Streak"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#f97316"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> ${h.currentStreak}d</span>
-            <span style="font-size: 11px; color: var(--text-muted);">Best: ${h.bestStreak}d</span>
-            <button type="button" class="block-action-icon" title="Edit Habit" onclick="event.stopPropagation(); app.habits.openHabitModal('${h.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-            <button type="button" class="block-action-icon text-danger" title="Delete Habit" onclick="event.stopPropagation(); app.habits.deleteHabit('${h.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+            <span class="streak-count-badge" title="Active Streak">${PIXEL_ICONS.flame} ${h.currentStreak}d</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">BEST:${h.bestStreak}d</span>
+            <div style="display:inline-flex; gap:6px; align-items:center;">
+              <button type="button" class="block-action-icon" title="Edit Habit" onclick="event.stopPropagation(); app.habits.openHabitModal('${h.id}')">${PIXEL_ICONS.edit}</button>
+              <button type="button" class="block-action-icon text-danger" title="Delete Habit" onclick="event.stopPropagation(); app.habits.deleteHabit('${h.id}')">${PIXEL_ICONS.trash}</button>
+            </div>
           </div>
         </div>
 
@@ -3337,16 +3688,16 @@ class HabitsController {
     let totalChecks = 0;
 
     this.app.state.habits.forEach(h => {
-      if (h.history['Wed']) doneToday++;
+      if (h.history[todayShort]) doneToday++;
       if (h.bestStreak > maxBest) maxBest = h.bestStreak;
       days.forEach(d => { if (h.history[d]) totalChecks++; });
     });
 
     const weeklyRate = total > 0 ? Math.round((totalChecks / (total * 7)) * 100) : 0;
     document.getElementById('habitsTodayDone').textContent = `${doneToday} / ${total}`;
-    document.getElementById('habitsActiveStreaks').innerHTML = `${this.app.state.habits.reduce((acc, x) => acc + (x.currentStreak > 0 ? 1 : 0), 0)} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;color:#f97316"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`;
+    document.getElementById('habitsActiveStreaks').innerHTML = `${this.app.state.habits.reduce((acc, x) => acc + (x.currentStreak > 0 ? 1 : 0), 0)} ${PIXEL_ICONS.flame}`;
     document.getElementById('habitsWeeklyRate').textContent = `${weeklyRate}%`;
-    document.getElementById('habitsAllTimeBest').innerHTML = `${maxBest}d <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;color:#eab308"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>`;
+    document.getElementById('habitsAllTimeBest').innerHTML = `${maxBest}d ${PIXEL_ICONS.trophy}`;
   }
 
   toggleDay(habitId, day) {
@@ -3461,6 +3812,7 @@ class ChecklistController {
       modal.className = 'modal-backdrop';
       modal.innerHTML = `
         <div class="modal-card" style="max-width:480px;">
+          <div class="modal-handle"></div>
           <div class="modal-header">
             <h3 class="modal-title">Edit Task</h3>
             <button class="modal-close-btn" onclick="app.checklist.closeTaskEditModal()">&times;</button>
@@ -3577,11 +3929,15 @@ class ChecklistController {
           <span class="task-title-text">${t.title}</span>
         </div>
         <div class="task-right">
-          <span class="priority-tag priority-${t.priority}">${t.priority.toUpperCase()}</span>
-          <span class="task-tag-badge">#${t.tag}</span>
-          <span class="task-due-date">${t.dueDate}</span>
-          <button type="button" class="block-action-icon" title="Edit Task" onclick="event.stopPropagation(); app.checklist.editTask('${t.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button type="button" class="block-action-icon text-danger" title="Delete Task" onclick="event.stopPropagation(); app.checklist.deleteTask('${t.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="priority-tag priority-${t.priority}">${t.priority.toUpperCase()}</span>
+            <span class="task-tag-badge">#${t.tag}</span>
+            <span class="task-due-date">${t.dueDate}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="block-action-icon" title="Edit Task" onclick="event.stopPropagation(); app.checklist.editTask('${t.id}')">${PIXEL_ICONS.edit}</button>
+            <button type="button" class="block-action-icon text-danger" title="Delete Task" onclick="event.stopPropagation(); app.checklist.deleteTask('${t.id}')">${PIXEL_ICONS.trash}</button>
+          </div>
         </div>
       </div>
     `).join('');
@@ -3600,27 +3956,27 @@ class FocusController {
     this._saveTimeout = null;
 
     this.moodOptions = [
-      { id: 'ecstatic', emoji: '🤩', label: 'Ecstatic', vibe: 'Victorious & High Drive', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)', glow: 'rgba(245, 158, 11, 0.3)', defaultScore: 10 },
-      { id: 'energetic', emoji: '⚡', label: 'Energetic', vibe: 'Focused & Flow State', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', glow: 'rgba(56, 189, 248, 0.3)', defaultScore: 8 },
-      { id: 'happy', emoji: '😊', label: 'Happy', vibe: 'Fulfilled & Upbeat', color: '#10b981', bg: 'rgba(16, 185, 129, 0.15)', glow: 'rgba(16, 185, 129, 0.3)', defaultScore: 8 },
-      { id: 'calm', emoji: '🧘', label: 'Calm', vibe: 'Centered & At Peace', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)', glow: 'rgba(139, 92, 246, 0.3)', defaultScore: 7 },
-      { id: 'neutral', emoji: '😐', label: 'Neutral', vibe: 'Steady & Routine', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.15)', glow: 'rgba(148, 163, 184, 0.3)', defaultScore: 6 },
-      { id: 'tired', emoji: '🥱', label: 'Tired', vibe: 'Low Battery & Drained', color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', glow: 'rgba(249, 115, 22, 0.3)', defaultScore: 4 },
-      { id: 'low', emoji: '😔', label: 'Low', vibe: 'Down & Unmotivated', color: '#64748b', bg: 'rgba(100, 116, 139, 0.15)', glow: 'rgba(100, 116, 139, 0.3)', defaultScore: 3 },
-      { id: 'stressed', emoji: '😤', label: 'Stressed', vibe: 'Tense & Anxious', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)', glow: 'rgba(239, 68, 68, 0.3)', defaultScore: 2 }
+      { id: 'ecstatic', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f59e0b" d="M7 1h2v4H7zM7 11h2v4H7zM1 7h4v2H1zM11 7h4v2h-4zM4 4h8v8H4z"/><rect x="6" y="6" width="4" height="4" fill="#fef08a"/></svg>', label: 'ECSTATIC', vibe: 'Peak Victory', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)', glow: 'rgba(245, 158, 11, 0.3)', defaultScore: 10 },
+      { id: 'energetic', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M8 1h3v3H8zM6 4h4v2H6zM4 6h8v2H4zM7 8h4v3H7zM5 11h4v2H5zM4 13h3v2H4z"/></svg>', label: 'WIRED', vibe: 'Flow State', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', glow: 'rgba(56, 189, 248, 0.3)', defaultScore: 8 },
+      { id: 'happy', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#10b981"/><rect x="2" y="4" width="12" height="8" fill="#10b981"/><rect x="5" y="5" width="2" height="2" fill="#0b0c10"/><rect x="9" y="5" width="2" height="2" fill="#0b0c10"/><path fill="#0b0c10" d="M5 10h6v1H5zM4 9h1v1H4zM11 9h1v1h-1z"/></svg>', label: 'UPBEAT', vibe: 'Fulfilled', color: '#10b981', bg: 'rgba(16, 185, 129, 0.15)', glow: 'rgba(16, 185, 129, 0.3)', defaultScore: 8 },
+      { id: 'calm', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#8b5cf6"/><rect x="2" y="4" width="12" height="8" fill="#8b5cf6"/><rect x="5" y="6" width="2" height="1" fill="#fff"/><rect x="9" y="6" width="2" height="1" fill="#fff"/><rect x="6" y="10" width="4" height="1" fill="#fff"/></svg>', label: 'CALM', vibe: 'Centered', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)', glow: 'rgba(139, 92, 246, 0.3)', defaultScore: 7 },
+      { id: 'neutral', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#94a3b8"/><rect x="2" y="4" width="12" height="8" fill="#94a3b8"/><rect x="5" y="5" width="2" height="2" fill="#0b0c10"/><rect x="9" y="5" width="2" height="2" fill="#0b0c10"/><rect x="5" y="10" width="6" height="1" fill="#0b0c10"/></svg>', label: 'STEADY', vibe: 'Routine', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.15)', glow: 'rgba(148, 163, 184, 0.3)', defaultScore: 6 },
+      { id: 'tired', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="3" width="10" height="10" fill="#f97316"/><rect x="5" y="5" width="6" height="6" fill="#0b0c10"/><rect x="6" y="8" width="4" height="2" fill="#f97316"/></svg>', label: 'DRAINED', vibe: 'Low Battery', color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', glow: 'rgba(249, 115, 22, 0.3)', defaultScore: 4 },
+      { id: 'low', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#64748b"/><rect x="5" y="5" width="2" height="2" fill="#0b0c10"/><rect x="9" y="5" width="2" height="2" fill="#0b0c10"/><path fill="#0b0c10" d="M5 10h6v1H5zM4 11h1v1H4zM11 11h1v1h-1z"/></svg>', label: 'LOW', vibe: 'Unmotivated', color: '#64748b', bg: 'rgba(100, 116, 139, 0.15)', glow: 'rgba(100, 116, 139, 0.3)', defaultScore: 3 },
+      { id: 'stressed', emoji: '<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#ef4444"/><rect x="5" y="5" width="2" height="2" fill="#fff"/><rect x="9" y="5" width="2" height="2" fill="#fff"/><path fill="#0b0c10" d="M4 10h8v2H4z"/></svg>', label: 'TENSE', vibe: 'Overloaded', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)', glow: 'rgba(239, 68, 68, 0.3)', defaultScore: 2 }
     ];
 
     this.factors = [
-      { id: 'work', label: '💼 Work & Code' },
-      { id: 'focus', label: '🎯 Deep Focus' },
-      { id: 'fitness', label: '🏃 Workout / Run' },
-      { id: 'sleep', label: '😴 Deep Sleep' },
-      { id: 'nutrition', label: '🥗 Clean Diet' },
-      { id: 'social', label: '🤝 Social / Family' },
-      { id: 'finance', label: '💰 Financial Win' },
-      { id: 'mind', label: '🧘 Mindfulness' },
-      { id: 'creative', label: '🎨 Creative Spark' },
-      { id: 'rest', label: '🛋️ Rest & Reset' }
+      { id: 'work', label: '[#] WORK & CODE' },
+      { id: 'focus', label: '[*] DEEP FOCUS' },
+      { id: 'fitness', label: '[+] WORKOUT' },
+      { id: 'sleep', label: '[z] DEEP SLEEP' },
+      { id: 'nutrition', label: '[^] CLEAN DIET' },
+      { id: 'social', label: '[&] SOCIAL' },
+      { id: 'finance', label: '[$] FINANCE WIN' },
+      { id: 'mind', label: '[~] MINDFULNESS' },
+      { id: 'creative', label: '[!] CREATIVE' },
+      { id: 'rest', label: '[-] REST RESET' }
     ];
   }
 

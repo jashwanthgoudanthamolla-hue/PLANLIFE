@@ -1,34 +1,90 @@
 /* ==========================================================================
-   PLANLIFE DESIGN SYSTEM — Notion Executive Theme
+   PANDA LIFE — PIXEL EXECUTIVE OS DESIGN SYSTEM
    ========================================================================== */
 
-:root {
-  /* Light Mode (Notion Classic Warm Minimal) */
-  --bg-app: #f7f7f5;
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('fonts/pixelify-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('fonts/pixelify-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/silkscreen-400-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/silkscreen-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/silkscreen-700-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/silkscreen-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root,
+:root.theme-light,
+html.theme-light,
+body.theme-light {
+  color-scheme: light;
+  /* Light Mode (Warm Stone Pixel Paper & Charcoal Ink) */
+  --bg-app: #f4f1ea;
   --bg-surface: #ffffff;
-  --bg-surface-secondary: #fbfbfa;
-  --bg-surface-tertiary: #f1f1ef;
+  --bg-surface-secondary: #ebe6da;
+  --bg-surface-tertiary: #ded7c6;
   --bg-surface-elevated: #ffffff;
-  --border-color: #e5e5e3;
-  --border-subtle: #eeeeeb;
-  --text-primary: #191918;
-  --text-secondary: #5f5e5b;
-  --text-muted: #8e8d8a;
+  --border-color: #1c1f26;
+  --border-subtle: #b8b09c;
+  --pixel-shadow: #1c1f26;
+  --text-primary: #111318;
+  --text-secondary: #434753;
+  --text-tertiary: #5c6170;
+  --text-muted: #686d7a;
   --text-inverse: #ffffff;
+  --hover-overlay: rgba(0, 0, 0, 0.05);
 
   /* Accent Colors */
-  --accent-primary: #191918;
-  --accent-blue: #2563eb;
+  --accent-primary: #111318;
+  --accent-blue: #0284c7;
   --accent-indigo: #4f46e5;
   --accent-purple: #7c3aed;
-  --accent-cyan: #06b6d4;
-  --accent-red: #ef4444;
-  --accent-coral: #f43f5e;
-  --accent-green: #10b981;
-  --accent-amber: #f59e0b;
-  --accent-gold: #eab308;
+  --accent-cyan: #0891b2;
+  --accent-red: #dc2626;
+  --accent-coral: #e11d48;
+  --accent-green: #059669;
+  --accent-amber: #d97706;
+  --accent-gold: #ca8a04;
 
-  /* Clock Specific Colors (Preserves Dark Navy Clock Face as in Image 1 & 2) */
+  /* Clock Dial Colors */
   --clock-bg: #0d1527;
   --clock-face-inner: #0a0f1d;
   --clock-ring: #1e293b;
@@ -37,47 +93,51 @@
   --clock-needle: #fbbf24;
   --clock-now-cyan: #38bdf8;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.08);
+  /* Sharp Pixel Hard Shadows */
+  --shadow-sm: 2px 2px 0px var(--pixel-shadow);
+  --shadow-md: 4px 4px 0px var(--pixel-shadow);
+  --shadow-lg: 6px 6px 0px var(--pixel-shadow);
 
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-full: 9999px;
+  /* Sharp Pixel Corners */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-full: 0px;
 
-  /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  /* Pixel OS Typography */
+  --font-sans: 'Pixelify Sans', 'Silkscreen', 'Courier New', monospace;
+  --font-serif: 'Silkscreen', 'Pixelify Sans', monospace;
+  --font-mono: 'Silkscreen', 'Pixelify Sans', monospace;
 }
 
-/* Dark Mode (Notion Sleek Graphite #191919) */
+/* Dark Mode (Obsidian Pixel Slate) */
 :root.theme-dark,
 html.theme-dark,
 body.theme-dark,
 .is-widget,
 .is-iframe {
   color-scheme: dark !important;
-  --bg-app: #191919 !important;
-  --bg-surface: #202020;
-  --bg-surface-secondary: #262626;
-  --bg-surface-tertiary: #2d2d2d;
-  --bg-surface-elevated: #282828;
-  --border-color: #333333;
-  --border-subtle: #292929;
-  --text-primary: #f0f0ee;
-  --text-secondary: #a5a5a0;
-  --text-muted: #73736e;
-  --text-inverse: #191918;
+  --bg-app: #0b0c10 !important;
+  --bg-surface: #141720 !important;
+  --bg-surface-secondary: #1b202c !important;
+  --bg-surface-tertiary: #232938 !important;
+  --bg-surface-elevated: #1f2432 !important;
+  --border-color: #3e475e !important;
+  --border-subtle: #282f40 !important;
+  --pixel-shadow: #000000 !important;
+  --text-primary: #f8fafc !important;
+  --text-secondary: #cbd5e1 !important;
+  --text-tertiary: #94a3b8 !important;
+  --text-muted: #8b95ad !important;
+  --text-inverse: #0b0c10 !important;
+  --hover-overlay: rgba(255, 255, 255, 0.06) !important;
 
-  --accent-primary: #f0f0ee;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
-  background-color: #191919 !important;
+  --accent-primary: #38bdf8 !important;
+  --accent-blue: #38bdf8 !important;
+  --shadow-sm: 2px 2px 0px #000000;
+  --shadow-md: 4px 4px 0px #000000;
+  --shadow-lg: 6px 6px 0px #000000;
+  background-color: #0b0c10 !important;
 }
 
 /* Global Notion-Style Dark Scrollbar Rules */
@@ -715,24 +775,16 @@ body.theme-dark .top3-num-pill {
 
 .dayplanner-title {
   font-family: var(--font-serif);
-  font-size: 34px;
-  font-weight: 600;
+  font-size: 32px;
+  font-weight: 700;
   letter-spacing: -0.01em;
-  color: #0f172a;
-}
-
-body.theme-dark .dayplanner-title {
-  color: #f8fafc;
+  color: var(--text-primary);
 }
 
 .dayplanner-subtitle {
   font-size: 14px;
-  color: #64748b;
+  color: var(--text-secondary);
   margin-top: 4px;
-}
-
-body.theme-dark .dayplanner-subtitle {
-  color: #94a3b8;
 }
 
 /* Controls Bar */
@@ -750,27 +802,21 @@ body.theme-dark .dayplanner-subtitle {
 }
 
 .control-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-md);
-  border: 1px solid #cbd5e1;
-  background-color: #ffffff;
+  border: 2px solid var(--border-color);
+  background-color: var(--bg-surface);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #475569;
+  color: var(--text-primary);
   transition: all 0.15s ease;
 }
 
-body.theme-dark .control-btn {
-  background-color: #1e293b;
-  border-color: #334155;
-  color: #cbd5e1;
-}
-
 .control-btn:hover {
-  background-color: #f1f5f9;
+  background-color: var(--bg-surface-secondary);
 }
 
 .date-input-wrap {
@@ -780,22 +826,16 @@ body.theme-dark .control-btn {
 }
 
 .planner-date-field {
-  border: 1px solid #cbd5e1;
+  border: 2px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 500;
-  font-family: inherit;
-  color: #1e293b;
-  background-color: #ffffff;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
   outline: none;
   cursor: pointer;
-}
-
-body.theme-dark .planner-date-field {
-  background-color: #1e293b;
-  border-color: #334155;
-  color: #f8fafc;
 }
 
 .calendar-icon {
@@ -1032,17 +1072,12 @@ body.theme-dark .schedule-badge {
   align-items: center;
   justify-content: space-between;
   padding: 14px 18px;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-left-width: 4px;
+  background-color: var(--bg-surface-secondary);
+  border: 2px solid var(--border-color);
+  border-left-width: 6px;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   transition: all 0.15s ease;
-}
-
-body.theme-dark .schedule-block-card {
-  background-color: #1e293b;
-  border-color: #334155;
 }
 
 .schedule-block-card:hover {
@@ -1415,19 +1450,14 @@ body.theme-dark .empty-text {
 
 /* Goal Card Container */
 .goal-card-wrapper {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 28px 32px;
-  box-shadow: var(--shadow-sm);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
   gap: 20px;
-}
-
-body.theme-dark .goal-card-wrapper {
-  background-color: #1e293b;
-  border-color: #334155;
 }
 
 /* Header Row (Progress Ring + Title + Actions) */
@@ -1461,35 +1491,31 @@ body.theme-dark .goal-card-wrapper {
 
 .goal-circle-bg {
   fill: none;
-  stroke: #e2e8f0;
-  stroke-width: 4;
-}
-
-body.theme-dark .goal-circle-bg {
-  stroke: #334155;
+  stroke: var(--bg-surface-tertiary);
+  stroke-width: 5;
 }
 
 .goal-circle-fill {
   fill: none;
-  stroke: #3b82f6;
-  stroke-width: 4;
-  stroke-linecap: round;
+  stroke: var(--accent-blue);
+  stroke-width: 5;
+  stroke-linecap: butt;
   transition: stroke-dashoffset 0.4s ease;
 }
 
 .goal-pct-label {
   position: absolute;
-  font-family: var(--font-sans);
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .goal-card-title {
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-primary);
 }
@@ -1501,25 +1527,20 @@ body.theme-dark .goal-circle-bg {
 }
 
 .goal-icon-btn {
-  background: transparent;
-  border: 1px solid #e2e8f0;
+  background: var(--bg-surface-secondary);
+  border: 2px solid var(--border-color);
   border-radius: var(--radius-sm);
   padding: 6px;
   cursor: pointer;
-  color: #64748b;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 14px;
 }
 
-body.theme-dark .goal-icon-btn {
-  border-color: #334155;
-  color: #94a3b8;
-}
-
 .goal-icon-btn:hover {
-  background-color: #f1f5f9;
+  background-color: var(--bg-surface-tertiary);
   color: var(--text-primary);
 }
 
@@ -1540,35 +1561,32 @@ body.theme-dark .goal-icon-btn {
 }
 
 .goal-prog-lbl {
-  color: #64748b;
+  color: var(--text-secondary);
 }
 
 .goal-prog-steps {
-  color: #6366f1;
+  color: var(--accent-blue);
+  font-family: var(--font-mono);
 }
 
 .goal-linear-track {
-  height: 6px;
-  background-color: #e2e8f0;
+  height: 10px;
+  background-color: var(--bg-surface-tertiary);
   border-radius: var(--radius-full);
   overflow: hidden;
 }
 
-body.theme-dark .goal-linear-track {
-  background-color: #334155;
-}
-
 .goal-linear-fill {
   height: 100%;
-  background: linear-gradient(90deg, #6366f1, #3b82f6);
+  background-color: var(--accent-blue);
   border-radius: var(--radius-full);
   transition: width 0.3s ease;
 }
 
 /* Update Progress Controls Strip */
 .goal-update-strip {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background-color: var(--bg-surface-secondary);
+  border: 2px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 10px 16px;
   display: flex;
@@ -1576,31 +1594,24 @@ body.theme-dark .goal-linear-track {
   justify-content: space-between;
 }
 
-body.theme-dark .goal-update-strip {
-  background-color: #0f172a;
-  border-color: #334155;
-}
-
 .goal-update-left {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #475569;
-}
-
-body.theme-dark .goal-update-left {
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 .goal-step-input {
-  width: 50px;
+  width: 52px;
   text-align: center;
   padding: 4px 6px;
-  border: 1px solid #cbd5e1;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-color);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 13px;
 }
 
@@ -1612,15 +1623,10 @@ body.theme-dark .goal-update-left {
 
 /* NOTES & STRATEGY Card */
 .goal-inner-card {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background-color: var(--bg-surface-secondary);
+  border: 2px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 16px 20px;
-}
-
-body.theme-dark .goal-inner-card {
-  background-color: #0f172a;
-  border-color: #334155;
 }
 
 .goal-inner-header {
@@ -1637,11 +1643,7 @@ body.theme-dark .goal-inner-card {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: #475569;
-}
-
-body.theme-dark .goal-inner-title-wrap {
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 .goal-bullet-list {
@@ -4222,8 +4224,367 @@ body.widget-dashboard #tab-dashboard {
 }
 
 /* ==========================================================================
-   SAMSUNG GALAXY A15 5G / ONE UI 6 MOBILE-NATIVE REDESIGN
+   PANDA LIFE — PIXEL EXECUTIVE OS & MOBILE LAYOUT SYSTEM (SAMSUNG A15 5G)
    ========================================================================== */
+
+/* 0. Global Pixel-Art Theme Overrides (Light & Dark Consistent) */
+.notion-navbar,
+.nav-tabs,
+.nav-tab,
+.btn,
+.btn-sm,
+.btn-dark,
+.btn-pill,
+.btn-subtle,
+.btn-outline,
+.icon-btn,
+.control-btn,
+.planner-date-field,
+.kpi-card,
+.kpi-badge,
+.dash-card,
+.category-breakdown-card,
+.schedule-column,
+.schedule-badge,
+.schedule-block-card,
+.block-cat-pill,
+.block-checkbox,
+.finance-hero-banner,
+.ai-copy-btn,
+.ai-preview-btn,
+.fin-table-wrap,
+.goal-card-wrapper,
+.goal-icon-btn,
+.goal-update-strip,
+.goal-step-input,
+.goal-inner-card,
+.goal-doc-item,
+.doc-type-badge,
+.doc-size-tag,
+.attach-modal-tabs,
+.attach-tab-btn,
+.file-drop-area,
+.modal-file-preview,
+.goal-milestones-card,
+.milestone-checkbox,
+.goals-empty-state,
+.h-stat-box,
+.habit-card,
+.habit-category-pill,
+.streak-count-badge,
+.habit-matrix-row,
+.matrix-day-bubble,
+.task-quick-add-bar,
+.task-select,
+.task-date-input,
+.filter-pill,
+.task-card,
+.task-checkbox,
+.priority-tag,
+.task-tag-badge,
+.focus-card,
+.top3-item-row,
+.top3-check,
+.brain-dump-textarea,
+.mood-tracker-card,
+.btn-icon-nav,
+.mood-date-input,
+.mood-day-pill,
+.mood-emoji-btn,
+.mood-energy-badge,
+.mood-tag-chip,
+.modal-card,
+.form-input,
+.form-textarea,
+.form-color-picker,
+.planlife-toast {
+  border-radius: 0px !important;
+}
+
+.workspace-brand-logo,
+.mobile-brand-avatar {
+  border-radius: 0px !important;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 2px solid var(--border-color);
+  box-shadow: 2px 2px 0px var(--pixel-shadow);
+  background: #0b0c10;
+}
+
+.workspace-brand-logo {
+  width: 28px;
+  height: 28px;
+}
+
+/* Crisp Pixel Borders & Tactile Press Depth */
+.btn,
+.control-btn,
+.filter-pill,
+.btn-icon-nav,
+.ai-copy-btn,
+.ai-preview-btn {
+  border: 2px solid var(--border-color) !important;
+  box-shadow: 3px 3px 0px var(--pixel-shadow) !important;
+  font-family: var(--font-mono) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: transform 0.08s steps(2), box-shadow 0.08s steps(2) !important;
+}
+
+.btn:active,
+.control-btn:active,
+.filter-pill:active,
+.btn-icon-nav:active,
+.ai-copy-btn:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0px var(--pixel-shadow) !important;
+}
+
+.btn-danger {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #7f1d1d !important;
+}
+
+.kpi-card,
+.category-breakdown-card,
+.schedule-column,
+.fin-table-wrap,
+.goal-card-wrapper,
+.h-stat-box,
+.habit-card,
+.task-quick-add-bar,
+.task-card,
+.focus-card,
+.modal-card {
+  border: 2px solid var(--border-color) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.schedule-block-card {
+  border: 2px solid var(--border-color) !important;
+  border-left-width: 6px !important;
+  box-shadow: 2px 2px 0px var(--pixel-shadow) !important;
+}
+
+.finance-hero-banner {
+  background: linear-gradient(135deg, #0d111a 0%, #171d2b 100%) !important;
+  border: 2px solid #38bdf8 !important;
+  box-shadow: 4px 4px 0px var(--pixel-shadow) !important;
+}
+
+.goal-inner-card,
+.goal-milestones-card,
+.goal-update-strip,
+.habit-matrix-row,
+.top3-item-row,
+.mood-day-pill,
+.mood-emoji-btn,
+.mood-tag-chip {
+  border: 2px solid var(--border-subtle) !important;
+}
+
+.mood-day-pill.active,
+.mood-emoji-btn.active,
+.mood-tag-chip.active {
+  border-color: var(--mood-color, #38bdf8) !important;
+  box-shadow: 2px 2px 0px var(--pixel-shadow) !important;
+}
+
+/* Segmented Pixel Progress Bars */
+.goal-linear-track,
+.cat-progress-track,
+.mini-progress-track {
+  height: 10px !important;
+  border: 2px solid var(--border-color) !important;
+  background-color: var(--bg-surface-tertiary) !important;
+  border-radius: 0px !important;
+  position: relative;
+}
+
+.goal-linear-fill,
+.cat-progress-fill,
+.mini-progress-fill {
+  border-radius: 0px !important;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 10px,
+    rgba(0, 0, 0, 0.28) 10px 12px
+  ) !important;
+}
+
+/* Preserve circular inner hub inside circular 24h clock */
+.clock-svg-container {
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+.clock-svg {
+  touch-action: none !important;
+  user-select: none !important;
+}
+.clock-center-hub {
+  border-radius: 50% !important;
+  border: 3px solid #38bdf8 !important;
+}
+.drag-time-preview {
+  margin-top: 4px;
+  padding: 3px 8px;
+  background: #38bdf8;
+  color: #0b0c10;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  border: 2px solid #0b0c10;
+  white-space: nowrap;
+}
+
+/* Desktop Goal Card Padding Refinement */
+.goal-card-wrapper {
+  padding: 22px 24px;
+}
+
+/* In-App Attachment Viewer & Zoomable Lightbox Modal */
+.viewer-backdrop {
+  padding: 12px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 2000 !important;
+}
+
+.viewer-card {
+  width: 96vw !important;
+  max-width: 920px !important;
+  height: 88vh !important;
+  max-height: 88vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  background-color: var(--bg-surface) !important;
+  border: 3px solid var(--border-color) !important;
+  box-shadow: 6px 6px 0px #000000 !important;
+  animation: modalPop 0.16s steps(4) !important;
+}
+
+.viewer-header {
+  padding: 12px 14px !important;
+  gap: 10px;
+  flex-shrink: 0;
+  background: var(--bg-surface-secondary);
+}
+
+.viewer-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.viewer-filename {
+  font-size: 13px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+}
+
+.viewer-close-btn {
+  flex-shrink: 0;
+  padding: 6px 12px !important;
+  font-size: 11px !important;
+}
+
+.viewer-body {
+  flex: 1 1 auto !important;
+  max-height: none !important;
+  padding: 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center;
+  justify-content: center;
+  overflow: auto !important;
+  background-color: var(--bg-app);
+  position: relative;
+}
+
+.viewer-image-stage {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.viewer-image-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  transition: transform 0.15s ease;
+  border: 2px solid var(--border-color);
+  background: #000000;
+}
+
+.viewer-text-pre {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 14px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-color);
+  font-family: 'Courier New', monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  align-self: stretch;
+}
+
+.viewer-doc-card {
+  max-width: 440px;
+  width: 100%;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-color);
+  box-shadow: 4px 4px 0px var(--pixel-shadow);
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.viewer-footer {
+  padding: 10px 14px !important;
+  flex-shrink: 0;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.viewer-zoom-controls,
+.viewer-action-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viewer-zoom-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 42px;
+  text-align: center;
+  color: var(--text-primary);
+}
 
 /* 1. Desktop rules: hide mobile-only elements on large viewports */
 @media (min-width: 769px) {
@@ -4234,23 +4595,15 @@ body.widget-dashboard #tab-dashboard {
   }
 }
 
-/* 2. Samsung Galaxy A15 5G (6.5" Super AMOLED, 1080x2340, One UI 6) Styles */
+/* 2. Samsung Galaxy A15 5G (6.5" Super AMOLED, 412px CSS viewport) Mobile Layout */
 @media (max-width: 768px) {
-  /* AMOLED Deep Black & Root Surfaces */
   html, body {
-    background-color: #000000 !important;
+    background-color: var(--bg-app) !important;
+    color: var(--text-primary) !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
     -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none;
     overscroll-behavior-y: none;
-  }
-
-  body.theme-dark, html.theme-dark body {
-    --bg-canvas: #000000 !important;
-    --bg-surface: #0f0f13 !important;
-    --bg-surface-secondary: #16161b !important;
-    --bg-surface-elevated: #1e1e26 !important;
-    --border-subtle: rgba(255, 255, 255, 0.08) !important;
-    --border-medium: rgba(255, 255, 255, 0.14) !important;
   }
 
   /* Hide Desktop Top Navbar */
@@ -4258,57 +4611,59 @@ body.widget-dashboard #tab-dashboard {
     display: none !important;
   }
 
-  /* One UI Mobile Top Header */
+  /* Fixed Top Header Bar (Clean: Panda Logo + Title + Theme Button Only) */
   .mobile-top-header {
     display: flex !important;
     align-items: center;
     justify-content: space-between;
-    padding: max(12px, env(safe-area-inset-top)) 16px 12px 16px;
-    background: rgba(12, 12, 14, 0.88);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    position: sticky;
-    top: 0;
-    z-index: 900;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px 14px;
+    background-color: var(--bg-surface) !important;
+    border-bottom: 2px solid var(--border-color) !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 950 !important;
     width: 100%;
     box-sizing: border-box;
+    box-shadow: 0 2px 0 var(--pixel-shadow);
   }
 
   .mobile-brand-group {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
   }
 
   .mobile-brand-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 10px rgba(56, 189, 248, 0.25);
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
   }
 
   .mobile-brand-text {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: 8px;
+    min-width: 0;
   }
 
   .mobile-app-name {
-    font-weight: 800;
-    font-size: 16px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 14px;
     letter-spacing: 0.04em;
-    color: var(--text-primary);
+    color: var(--text-primary) !important;
+    white-space: nowrap;
   }
 
   .mobile-app-tagline {
-    font-size: 11px;
-    color: var(--text-muted);
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted) !important;
+    font-weight: 400;
+    white-space: nowrap;
   }
 
   .mobile-header-actions {
@@ -4318,41 +4673,37 @@ body.widget-dashboard #tab-dashboard {
   }
 
   .mobile-header-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: var(--bg-surface-secondary);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-primary);
+    width: 38px;
+    height: 38px;
+    background: var(--bg-surface-secondary) !important;
+    border: 2px solid var(--border-color) !important;
+    box-shadow: 2px 2px 0px var(--pixel-shadow) !important;
+    color: var(--text-primary) !important;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.12s ease;
   }
 
   .mobile-header-btn:active {
-    transform: scale(0.92);
+    transform: translate(2px, 2px);
+    box-shadow: none !important;
   }
 
-  /* Ergonomic Thumb-Zone Bottom Navigation Bar */
+  /* Fixed Pixel Bottom Navigation Bar (6 Balanced Tabs, Home Removed) */
   .mobile-bottom-nav {
     display: flex !important;
     position: fixed !important;
     bottom: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    padding-top: 8px !important;
-    padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
-    background: rgba(8, 8, 10, 0.94) !important;
-    backdrop-filter: blur(28px) !important;
-    -webkit-backdrop-filter: blur(28px) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 6px 4px max(10px, env(safe-area-inset-bottom)) 4px !important;
+    background-color: var(--bg-surface) !important;
+    border-top: 2px solid var(--border-color) !important;
     align-items: center !important;
     justify-content: space-around !important;
     z-index: 999 !important;
     box-sizing: border-box !important;
-    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.5) !important;
   }
 
   .mobile-nav-btn {
@@ -4361,269 +4712,574 @@ body.widget-dashboard #tab-dashboard {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     background: transparent;
-    border: none;
-    color: var(--text-muted);
-    padding: 4px 1px;
+    border: 2px solid transparent;
+    color: var(--text-muted) !important;
+    padding: 4px 2px;
     cursor: pointer;
     min-width: 0;
-    -webkit-tap-highlight-color: transparent;
-    transition: color 0.15s ease, transform 0.12s ease;
-  }
-
-  .mobile-nav-btn:active {
-    transform: scale(0.90);
   }
 
   .mobile-nav-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .mobile-nav-icon svg {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
   }
 
   .mobile-nav-label {
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     white-space: nowrap;
-    transition: color 0.15s ease, font-weight 0.15s ease;
   }
 
   .mobile-nav-btn.active {
-    color: #38bdf8 !important;
+    color: var(--accent-blue) !important;
+    background-color: var(--bg-surface-secondary) !important;
+    border: 2px solid var(--accent-blue) !important;
+    box-shadow: 2px 2px 0px var(--pixel-shadow);
   }
 
-  .mobile-nav-btn.active .mobile-nav-icon {
-    background: rgba(56, 189, 248, 0.14) !important;
-    color: #38bdf8 !important;
-    transform: translateY(-2px);
-  }
-
-  .mobile-nav-btn.active .mobile-nav-label {
-    font-weight: 700 !important;
-    color: #38bdf8 !important;
-  }
-
-  /* Safe Area & Layout Containers */
+  /* Safe Area Padding Accounting for Fixed Header & Bottom Nav */
   .app-container {
     padding: 0 !important;
-    padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+    padding-top: calc(58px + env(safe-area-inset-top)) !important;
+    padding-bottom: calc(74px + env(safe-area-inset-bottom)) !important;
     max-width: 100vw !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
   }
 
   .main-content {
-    padding: 12px 14px !important;
+    padding: 12px 12px 24px 12px !important;
     max-width: 100vw !important;
+    width: 100% !important;
     box-sizing: border-box !important;
   }
 
   /* Headers */
-  .page-header-flex {
+  .page-header,
+  .page-header-flex,
+  .dayplanner-header-wrap {
     margin-bottom: 14px !important;
     padding-bottom: 8px !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
   }
 
-  .page-title.serif-title {
-    font-size: 26px !important;
+  .page-title.serif-title,
+  .dayplanner-title {
+    font-size: 20px !important;
+    letter-spacing: 0.01em !important;
+    line-height: 1.2 !important;
   }
 
-  /* 2x2 Responsive KPI Grid */
-  .kpi-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
+  .page-subtitle,
+  .dayplanner-subtitle {
+    font-size: 13px !important;
+  }
+
+  /* ----------------------------------------------------------------------
+     TAB 1: DAY PLANNER MOBILE ORIENTATION FIXES
+     ---------------------------------------------------------------------- */
+  .planner-controls-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
     gap: 10px !important;
     margin-bottom: 16px !important;
+    width: 100% !important;
   }
 
-  .kpi-card {
-    padding: 12px 14px !important;
-    border-radius: 16px !important;
-    background: var(--bg-surface) !important;
-    border: 1px solid var(--border-subtle) !important;
+  .date-stepper {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    gap: 6px !important;
   }
 
-  .kpi-value {
-    font-size: 20px !important;
-    line-height: 1.2 !important;
-    margin: 6px 0 !important;
+  .date-input-wrap {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
   }
 
-  .kpi-label {
-    font-size: 9.5px !important;
-    letter-spacing: 0.04em !important;
+  .planner-date-field {
+    width: 100% !important;
+    font-family: var(--font-mono) !important;
+    font-size: 12px !important;
+    padding: 6px 8px !important;
+    border: 2px solid var(--border-color) !important;
+    background-color: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+    text-align: center;
+    height: 38px;
   }
 
-  .kpi-footer {
-    flex-wrap: wrap !important;
-    gap: 4px !important;
+  .control-btn {
+    width: 38px !important;
+    height: 38px !important;
+    flex-shrink: 0 !important;
   }
 
-  /* Day Planner 24H Clock Scaled for Samsung A15 5G */
+  .planner-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .planner-actions .btn {
+    width: 100% !important;
+    padding: 8px 6px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+
   .planner-layout-grid {
     grid-template-columns: 1fr !important;
     gap: 16px !important;
+    width: 100% !important;
   }
 
   .clock-column {
     display: flex !important;
     flex-direction: column !important;
-    align-items: center !important;
+    align-items: stretch !important;
     width: 100% !important;
+    gap: 16px !important;
   }
 
-  .clock-svg-wrap {
-    width: clamp(270px, 84vw, 340px) !important;
-    height: clamp(270px, 84vw, 340px) !important;
-    max-width: 100% !important;
+  .clock-card {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+
+  .clock-svg-container {
+    width: min(86vw, 350px) !important;
+    height: min(86vw, 350px) !important;
     margin: 0 auto !important;
     touch-action: none !important;
   }
 
-  .dayplanner-controls {
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-    justify-content: center !important;
+  .category-breakdown-card {
     width: 100% !important;
+    padding: 14px !important;
   }
 
   .schedule-column {
     width: 100% !important;
+    padding: 14px !important;
+    min-height: auto !important;
   }
 
-  .schedule-list-wrap {
-    max-height: 480px !important;
+  .schedule-block-card {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
   }
 
-  /* One UI Card-Based Transformation for Tables (Finance & Habits) */
-  .finance-table,
-  .data-table {
+  .block-left {
+    flex: 1 1 180px !important;
+    min-width: 0 !important;
+  }
+
+  .block-right {
+    gap: 8px !important;
+    margin-left: auto !important;
+  }
+
+  /* ----------------------------------------------------------------------
+     TAB 2: FINANCE TREASURY MOBILE ORIENTATION FIXES (Zero Horizontal Clip)
+     ---------------------------------------------------------------------- */
+  .finance-hero-banner {
+    padding: 14px !important;
+    gap: 14px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .hero-top-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  .hero-surplus-content {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .surplus-large-figure {
+    font-size: clamp(22px, 6.8vw, 32px) !important;
+    word-break: break-word !important;
+    line-height: 1.15 !important;
+  }
+
+  .surplus-explanation {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+  }
+
+  .hero-actions-top-right {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+  }
+
+  .ai-copy-btn {
+    flex: 1 !important;
+    justify-content: center !important;
+    padding: 8px 12px !important;
+    font-size: 11px !important;
+  }
+
+  .hero-stats-row {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+    padding-top: 12px !important;
+  }
+
+  .hero-stat-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 8px 10px;
+    min-width: 0 !important;
+  }
+
+  .stat-lbl {
+    font-size: 9.5px !important;
+    font-family: var(--font-mono);
+  }
+
+  .stat-val {
+    font-size: 13px !important;
+    word-break: break-word !important;
+  }
+
+  /* All 6 Finance Category Buttons Visible in Crisp 2-Col Grid */
+  .finance-nav-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+    border-bottom: none !important;
+    overflow: visible !important;
+    margin-bottom: 14px !important;
+  }
+
+  .finance-subtab {
+    border: 2px solid var(--border-color) !important;
+    background-color: var(--bg-surface) !important;
+    color: var(--text-secondary) !important;
+    padding: 8px 6px !important;
+    font-family: var(--font-mono) !important;
+    font-size: 10px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .finance-subtab.active {
+    background-color: var(--accent-primary) !important;
+    color: var(--text-inverse) !important;
+    box-shadow: 2px 2px 0px var(--pixel-shadow) !important;
+  }
+
+  .panel-action-bar {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .panel-heading {
+    font-family: var(--font-mono) !important;
+    font-size: 13px !important;
+  }
+
+  /* Refactor .fin-table into Stacked Pixel Cards with Full Label Clarity */
+  .fin-table-wrap {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .fin-table {
     display: block !important;
     width: 100% !important;
   }
 
-  .finance-table thead,
-  .data-table thead {
+  .fin-table thead {
     display: none !important;
   }
 
-  .finance-table tbody,
-  .data-table tbody {
+  .fin-table tbody {
     display: flex !important;
     flex-direction: column !important;
-    gap: 10px !important;
+    gap: 12px !important;
     width: 100% !important;
   }
 
-  .finance-table tr,
-  .data-table tr {
+  .fin-table tr {
     display: flex !important;
     flex-direction: column !important;
-    background: var(--bg-surface) !important;
-    border: 1px solid var(--border-subtle) !important;
-    border-radius: 16px !important;
-    padding: 14px 16px !important;
-    gap: 6px !important;
+    background-color: var(--bg-surface) !important;
+    border: 2px solid var(--border-color) !important;
+    box-shadow: 3px 3px 0px var(--pixel-shadow) !important;
+    padding: 12px 14px !important;
+    gap: 4px !important;
+    width: 100% !important;
     box-sizing: border-box !important;
-    width: 100% !important;
   }
 
-  .finance-table td,
-  .data-table td {
+  .fin-table td {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    padding: 5px 0 !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-    font-size: 13.5px !important;
-  }
-
-  .finance-table td:last-child,
-  .data-table td:last-child {
-    border-bottom: none !important;
-    padding-top: 8px !important;
-    justify-content: flex-end !important;
-    gap: 8px !important;
-  }
-
-  /* One UI Native Bottom-Sheet Modals */
-  .modal-backdrop {
-    align-items: flex-end !important;
-    padding: 0 !important;
-    background: rgba(0, 0, 0, 0.78) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-  }
-
-  .modal-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    border-radius: 24px 24px 0 0 !important;
-    max-height: 88vh !important;
-    overflow-y: auto !important;
-    padding: 12px 20px max(24px, env(safe-area-inset-bottom)) 20px !important;
-    border-bottom: none !important;
-    border-left: none !important;
-    border-right: none !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
-    box-shadow: 0 -8px 36px rgba(0, 0, 0, 0.7) !important;
-    animation: oneUiSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  }
-
-  .modal-handle {
-    display: block !important;
-    width: 44px;
-    height: 4.5px;
-    background: rgba(255, 255, 255, 0.28);
-    border-radius: 10px;
-    margin: 0 auto 12px auto;
-  }
-
-  @keyframes oneUiSlideUp {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-
-  /* Forms on Mobile */
-  .form-row-2,
-  .form-row-3 {
-    grid-template-columns: 1fr !important;
+    padding: 6px 0 !important;
+    border-bottom: 1px dashed var(--border-subtle) !important;
+    font-size: 13px !important;
+    text-align: right !important;
     gap: 10px !important;
   }
 
-  /* Goals Grid */
-  .goals-cards-grid {
+  .fin-table td::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .fin-table td:first-child {
+    font-size: 14px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 2px solid var(--border-subtle) !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+
+  .fin-table td:first-child::before {
+    display: none !important;
+  }
+
+  .fin-table td:last-child {
+    border-bottom: none !important;
+    padding-top: 8px !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+  }
+
+  .fin-table td:last-child::before {
+    display: none !important;
+  }
+
+  /* ----------------------------------------------------------------------
+     TAB 3: GOALS MOBILE ORIENTATION FIXES
+     ---------------------------------------------------------------------- */
+  .goal-card-wrapper {
+    padding: 14px !important;
+    gap: 14px !important;
+  }
+
+  .goal-card-top {
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .goal-top-left {
+    flex: 1 !important;
+    min-width: 0 !important;
+    gap: 12px !important;
+  }
+
+  .goal-progress-circle-box {
+    width: 48px !important;
+    height: 48px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .goal-pct-label {
+    font-size: 11px !important;
+  }
+
+  .goal-card-title {
+    font-size: 15px !important;
+    line-height: 1.3 !important;
+    word-break: break-word !important;
+  }
+
+  .goal-update-strip {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+  }
+
+  .goal-inner-card,
+  .goal-milestones-card {
+    padding: 12px !important;
+  }
+
+  .doc-title-text {
+    max-width: none !important;
+  }
+
+  /* ----------------------------------------------------------------------
+     TAB 4: HABIT STREAKS MOBILE ORIENTATION FIXES
+     ---------------------------------------------------------------------- */
+  .habit-stats-strip {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .h-stat-box {
+    padding: 12px 10px !important;
+  }
+
+  .h-stat-number {
+    font-size: 20px !important;
+  }
+
+  .habits-grid {
     grid-template-columns: 1fr !important;
     gap: 14px !important;
   }
 
-  /* Dashboard Split Grid */
-  .dashboard-split-grid {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
+  .habit-card {
+    padding: 14px !important;
+    gap: 12px !important;
   }
 
-  /* Habit Strip & Mood Strip */
-  .habit-strip-row,
+  .habit-card-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .habit-streak-display {
+    width: 100% !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+  }
+
+  .habit-matrix-row {
+    padding: 8px 6px !important;
+    gap: 2px !important;
+  }
+
+  .matrix-day-bubble {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  /* ----------------------------------------------------------------------
+     TAB 5: TASK CHECKLIST MOBILE ORIENTATION FIXES
+     ---------------------------------------------------------------------- */
+  .task-quick-add-bar {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    padding: 12px !important;
+  }
+
+  #quickTaskTitle {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    padding: 8px 10px !important;
+    border: 2px solid var(--border-color) !important;
+    background-color: var(--bg-surface-secondary) !important;
+  }
+
+  #quickTaskDate {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+
+  #quickTaskSubmitBtn {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+
+  .task-filters-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .filter-pills {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .task-meta-stats {
+    justify-content: space-between !important;
+    width: 100% !important;
+  }
+
+  .task-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+  }
+
+  .task-left {
+    width: 100% !important;
+    align-items: flex-start !important;
+  }
+
+  .task-title-text {
+    word-break: break-word !important;
+    line-height: 1.35 !important;
+  }
+
+  .task-right {
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    padding-top: 8px !important;
+    border-top: 1px dashed var(--border-subtle) !important;
+  }
+
+  /* ----------------------------------------------------------------------
+     TAB 6: FOCUS & MOOD TRACKER MOBILE ORIENTATION FIXES
+     ---------------------------------------------------------------------- */
+  .focus-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .focus-card,
+  .mood-tracker-card {
+    padding: 14px !important;
+  }
+
+  .mood-tracker-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .mood-date-controls {
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+  }
+
   .mood-week-strip {
     display: flex !important;
     overflow-x: auto !important;
     padding-bottom: 6px !important;
     gap: 8px !important;
-    -webkit-overflow-scrolling: touch !important;
     scrollbar-width: none !important;
   }
 
-  .habit-strip-row::-webkit-scrollbar,
   .mood-week-strip::-webkit-scrollbar {
     display: none !important;
   }
@@ -4634,19 +5290,74 @@ body.widget-dashboard #tab-dashboard {
     padding: 8px 6px !important;
   }
 
-  /* Focus View */
-  .focus-timer-circle {
-    width: clamp(220px, 68vw, 280px) !important;
-    height: clamp(220px, 68vw, 280px) !important;
+  .mood-emojis-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
   }
 
-  /* Touch Targets & Tactile Feel */
+  .mood-details-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* ----------------------------------------------------------------------
+     BOTTOM-SHEET PIXEL MODALS & FULL VIEWER ON MOBILE
+     ---------------------------------------------------------------------- */
+  .modal-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+    background: rgba(0, 0, 0, 0.72) !important;
+  }
+
+  .modal-backdrop.viewer-backdrop {
+    align-items: center !important;
+    padding: 8px !important;
+  }
+
+  .modal-card:not(.viewer-card) {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 88vh !important;
+    overflow-y: auto !important;
+    padding: 10px 16px max(20px, env(safe-area-inset-bottom)) 16px !important;
+    border-bottom: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-top: 3px solid var(--border-color) !important;
+    box-shadow: 0 -6px 0 var(--pixel-shadow) !important;
+    animation: pixelSlideUp 0.18s steps(5) !important;
+  }
+
+  .modal-handle {
+    display: block !important;
+    width: 44px;
+    height: 6px;
+    background: var(--border-color);
+    margin: 0 auto 10px auto;
+  }
+
+  @keyframes pixelSlideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .form-row-2,
+  .form-row-3 {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Toast positioned neatly above bottom nav */
+  .planlife-toast {
+    bottom: calc(80px + env(safe-area-inset-bottom)) !important;
+    left: 12px !important;
+    right: 12px !important;
+    max-width: none !important;
+  }
+
+  /* Comfortable Touch Targets */
   button, .btn, .icon-btn, .mobile-nav-btn {
-    min-height: 42px;
+    min-height: 40px;
     touch-action: manipulation;
-  }
-
-  .btn:active, .btn-pill:active, .mobile-nav-btn:active {
-    transform: scale(0.95);
   }
 }

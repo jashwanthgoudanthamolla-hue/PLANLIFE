@@ -3,19 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0b0c10" id="themeColorMeta">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="color-scheme" content="dark">
-  <title>Panda Life — Executive Notion Planning Dashboard</title>
+  <meta name="color-scheme" content="dark light">
+  <title>Panda Life — Pixel Planning OS</title>
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <link rel="apple-touch-icon" sizes="192x192" href="logo-192.png">
-  <!-- Google Fonts: Inter for UI & Instrument Serif / Newsreader for Notion-styled serif headers -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3.0.0">
+  <link rel="stylesheet" href="styles.css?v=4.0.0">
   <script>
     (function() {
       try {
@@ -32,47 +28,74 @@
           if (h.indexOf('=') !== -1) {
             var hp = new URLSearchParams(h);
             w = hp.get('widget') || hp.get('w');
-          } else if (['kpi', 'kpis', 'clock', 'clockdial', 'schedule', 'planner', 'habits', 'finance', 'goals', 'checklist', 'tasks', 'focus', 'dashboard'].indexOf(h) !== -1) {
+          } else if (['clock', 'clockdial', 'schedule', 'planner', 'habits', 'finance', 'goals', 'checklist', 'tasks', 'focus'].indexOf(h) !== -1) {
             w = h;
           }
         }
-        // If inside an iframe embed (e.g. Notion embed) and no widget was explicitly specified, default to 'kpi'
         if (inIframe && !w) {
-          w = 'kpi';
+          w = 'planner';
         }
 
         var t = p.get('theme');
+        var savedTheme = '';
+        try {
+          var rawState = localStorage.getItem('planlife_state_v3');
+          if (rawState) {
+            savedTheme = (JSON.parse(rawState).theme || '').toLowerCase();
+          }
+        } catch(e) {}
+
         var nobg = p.get('nobg') === 'true' || p.get('transparent') === 'true';
 
         if (w || inIframe) {
-          var wName = (w || 'kpi').toLowerCase();
+          var wName = (w || 'planner').toLowerCase();
           document.documentElement.classList.add('is-widget', 'widget-' + wName);
           if (inIframe) {
             document.documentElement.classList.add('is-iframe');
           }
         }
-        var isDark = t === 'dark' || (!t && ((w || inIframe) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)));
+
+        var isDark = false;
+        if (t === 'dark') {
+          isDark = true;
+        } else if (t === 'light') {
+          isDark = false;
+        } else if (savedTheme === 'dark') {
+          isDark = true;
+        } else if (savedTheme === 'light') {
+          isDark = false;
+        } else {
+          isDark = (w || inIframe) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        }
+
+        var metaTheme = document.getElementById('themeColorMeta');
         if (t === 'transparent' || nobg) {
           document.documentElement.classList.add('theme-transparent');
           document.documentElement.style.backgroundColor = 'transparent';
         } else if (isDark) {
           document.documentElement.classList.add('theme-dark');
-          document.documentElement.style.backgroundColor = '#191919';
+          document.documentElement.style.backgroundColor = '#0b0c10';
+          if (metaTheme) metaTheme.setAttribute('content', '#0b0c10');
         } else {
           document.documentElement.classList.add('theme-light');
-          document.documentElement.style.backgroundColor = '#f7f7f5';
+          document.documentElement.style.backgroundColor = '#f4f1ea';
+          if (metaTheme) metaTheme.setAttribute('content', '#f4f1ea');
         }
       } catch (e) {}
     })();
   </script>
   <style>
-    /* Critical immediate rules: hide navbar and headers in widget/iframe embeds */
+    /* Widget/iframe isolation rules */
     .is-widget .notion-navbar,
     .is-iframe .notion-navbar,
     html.is-widget .notion-navbar,
     body.is-widget .notion-navbar,
     html.is-iframe .notion-navbar,
-    body.is-iframe .notion-navbar {
+    body.is-iframe .notion-navbar,
+    .is-widget .mobile-top-header,
+    .is-widget .mobile-bottom-nav,
+    .is-iframe .mobile-top-header,
+    .is-iframe .mobile-bottom-nav {
       display: none !important;
     }
     .is-widget .page-header,
@@ -83,20 +106,16 @@
     .is-iframe .dayplanner-header-wrap {
       display: none !important;
     }
-    /* Complete tab isolation: strictly hide all tabs by default in widget mode */
     .is-widget .tab-view,
     .is-iframe .tab-view,
     html.is-widget .tab-view,
     body.is-widget .tab-view {
       display: none !important;
     }
-    /* Explicitly activate only the target tab for each specific widget */
     .widget-clock #tab-dayplanner,
     .widget-clockdial #tab-dayplanner,
     .widget-schedule #tab-dayplanner,
     .widget-planner #tab-dayplanner,
-    .widget-kpi #tab-dashboard,
-    .widget-kpis #tab-dashboard,
     .widget-habits #tab-habits,
     .widget-finance #tab-finance,
     .widget-goals #tab-goals,
@@ -105,422 +124,246 @@
     .widget-focus #tab-focus {
       display: flex !important;
     }
-    /* Strictly prevent #tab-dashboard from EVER rendering in other widgets */
-    .widget-clock #tab-dashboard,
-    .widget-clockdial #tab-dashboard,
-    .widget-schedule #tab-dashboard,
-    .widget-planner #tab-dashboard,
-    .widget-habits #tab-dashboard,
-    .widget-finance #tab-dashboard,
-    .widget-goals #tab-dashboard,
-    .widget-checklist #tab-dashboard,
-    .widget-tasks #tab-dashboard,
-    .widget-focus #tab-dashboard {
-      display: none !important;
-    }
-    .is-widget,
-    .is-iframe,
-    html.is-widget,
-    body.is-widget,
-    html.is-iframe,
-    body.is-iframe,
-    .is-widget .app-container,
-    .is-iframe .app-container,
-    .is-widget .main-content,
-    .is-iframe .main-content {
-      overflow: hidden !important;
-      scrollbar-width: none !important;
-    }
-    .is-widget::-webkit-scrollbar,
-    .is-iframe::-webkit-scrollbar,
-    html.is-widget::-webkit-scrollbar,
-    body.is-widget::-webkit-scrollbar,
-    .is-widget .app-container::-webkit-scrollbar,
-    .is-iframe .app-container::-webkit-scrollbar,
-    .is-widget .main-content::-webkit-scrollbar,
-    .is-iframe .main-content::-webkit-scrollbar {
-      display: none !important;
-      width: 0 !important;
-      height: 0 !important;
-    }
   </style>
 </head>
 <body>
   <script>
-    // Synchronously apply widget classes to body immediately upon opening body tag
     if (document.documentElement.classList.contains('is-widget')) {
       document.body.classList.add('is-widget');
-      var cList = document.documentElement.className.split(/\s+/);
-      cList.forEach(function(c) {
-        if (c && (c.indexOf('widget-') === 0 || c.indexOf('theme-') === 0 || c === 'is-iframe')) {
-          document.body.classList.add(c);
-        }
-      });
     }
+    document.documentElement.className.split(/\s+/).forEach(function(c) {
+      if (c && (c.indexOf('widget-') === 0 || c.indexOf('theme-') === 0 || c === 'is-iframe')) {
+        document.body.classList.add(c);
+      }
+    });
   </script>
+
   <div class="app-container">
-    <!-- Mobile-Native Top Header (Samsung One UI 6 / A15 5G) -->
+    <!-- Mobile Top Header (Clean Bar: Panda Logo + Title + Dark/Light Mode Only) -->
     <header class="mobile-top-header" id="mobileTopHeader">
       <div class="mobile-brand-group">
-        <img src="logo.svg" alt="Panda Life Logo" class="mobile-brand-avatar" style="object-fit:cover; border:none; padding:0; background:transparent;">
+        <img src="logo.svg" alt="Panda Life Logo" class="mobile-brand-avatar">
         <div class="mobile-brand-text">
           <span class="mobile-app-name">PANDA LIFE</span>
-          <span class="mobile-app-tagline" id="mobileHeaderDate">Executive OS</span>
+          <span class="mobile-app-tagline" id="mobileHeaderDate">PIXEL OS</span>
         </div>
       </div>
       <div class="mobile-header-actions">
-        <button class="mobile-header-btn" id="mobileThemeToggleBtn" title="Toggle Dark/Light Mode">
-          <span class="mobile-theme-icon">🌙</span>
-        </button>
-        <button class="mobile-header-btn" id="mobileBackupBtn" title="Backup Data">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        <button class="mobile-header-btn" id="mobileThemeToggleBtn" title="Toggle Dark/Light Theme">
+          <span class="mobile-theme-icon"></span>
         </button>
       </div>
     </header>
 
-    <!-- Top Notion Navigation Bar -->
+    <!-- Desktop Pixel OS Top Navbar (Home Removed) -->
     <header class="notion-navbar">
       <div class="nav-left">
-        <img src="logo.svg" alt="Panda Life Logo" class="workspace-brand-logo" style="width:26px; height:26px; border-radius:7px; vertical-align:middle; margin-right:8px; display:inline-block;">
-        <span class="workspace-title">Panda Life Workspace</span>
-        <span class="workspace-badge">Pro Executive OS</span>
+        <img src="logo.svg" alt="Panda Life Logo" class="workspace-brand-logo">
+        <span class="workspace-title">PANDA LIFE</span>
+        <span class="workspace-badge">PIXEL OS</span>
       </div>
       <div class="nav-center">
         <nav class="nav-tabs">
-          <button class="nav-tab active" data-tab="dashboard">
-            <span class="tab-icon">📊</span> Dashboard
-          </button>
-          <button class="nav-tab" data-tab="dayplanner">
-            <span class="tab-icon">📅</span> Day Planner
+          <button class="nav-tab active" data-tab="dayplanner">
+            <span class="tab-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M5 1h6v2H5zM3 3h2v2H3zM11 3h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 13h6v2H5zM7 4h2v5h3v2H7z"/></svg>
+            </span> PLANNER
           </button>
           <button class="nav-tab" data-tab="finance">
-            <span class="tab-icon">💰</span> Finance Manager
+            <span class="tab-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M2 3h12v2H2zM1 5h14v8H1zM2 13h12v2H2z"/><rect x="3" y="7" width="10" height="4" fill="var(--bg-surface)"/><rect x="7" y="8" width="2" height="2" fill="currentColor"/></svg>
+            </span> FINANCE
           </button>
           <button class="nav-tab" data-tab="goals">
-            <span class="tab-icon">🎯</span> Goals & Strategy
+            <span class="tab-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h8v2H4zM2 3h2v2H2zM12 3h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2zM2 11h2v2H2zM12 11h2v2h-2zM4 13h8v2H4zM5 5h6v2H5zM5 7h2v4H5zM9 7h2v4H9zM7 9h2v2H7z"/></svg>
+            </span> GOALS
           </button>
           <button class="nav-tab" data-tab="habits">
-            <span class="tab-icon">🔥</span> Habit Streaks
+            <span class="tab-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h2v2H7zM6 3h4v2H6zM4 5h8v2H4zM3 7h10v4H3zM4 11h8v2H4zM6 13h4v2H6z"/><rect x="7" y="8" width="2" height="4" fill="var(--bg-surface)"/></svg>
+            </span> HABITS
           </button>
           <button class="nav-tab" data-tab="checklist">
-            <span class="tab-icon">✅</span> Checklist
+            <span class="tab-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M2 2h12v12H2z"/><rect x="4" y="4" width="8" height="8" fill="var(--bg-surface)"/><path fill="currentColor" d="M5 8h2v2H5zM7 10h2v1H7zM9 7h2v3H9zM11 5h1v2h-1z"/></svg>
+            </span> TASKS
           </button>
           <button class="nav-tab" data-tab="focus">
-            <span class="tab-icon">⚡</span> Focus & Mood
+            <span class="tab-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M8 1h3v3H8zM6 4h4v2H6zM4 6h8v2H4zM7 8h4v3H7zM5 11h4v2H5zM4 13h3v2H4z"/></svg>
+            </span> FOCUS
           </button>
         </nav>
       </div>
       <div class="nav-right">
-        <a href="widgets/index.html" class="btn btn-subtle" title="Notion Widgets Hub & Embed Generator" style="display:inline-flex; align-items:center; gap:6px; text-decoration:none; font-weight:500; color:var(--text-primary);">
-          <span>🧩 Notion Widgets</span>
-        </a>
-        <button id="themeToggleBtn" class="icon-btn" title="Toggle Dark/Light Mode">
-          <span class="theme-icon">🌙</span>
+        <a href="widgets/index.html" class="btn btn-subtle" title="Notion Widgets Hub">WIDGETS</a>
+        <button id="themeToggleBtn" class="icon-btn" title="Toggle Dark/Light Theme">
+          <span class="theme-icon"></span>
         </button>
-        <button id="exportDataBtn" class="btn btn-subtle" title="Export Backup JSON">
-          <span>Backup</span>
-        </button>
-        <button id="importDataBtn" class="btn btn-subtle" title="Import Backup JSON">
-          <span>Restore</span>
-        </button>
+        <button id="exportDataBtn" class="btn btn-subtle" title="Export Backup JSON">BACKUP</button>
+        <button id="importDataBtn" class="btn btn-subtle" title="Import Backup JSON">RESTORE</button>
         <input type="file" id="importFileInput" accept=".json" style="display:none;">
-        <button id="resetDataBtn" class="btn btn-subtle text-danger" title="Reset Demo Data">
-          <span>Reset</span>
-        </button>
+        <button id="resetDataBtn" class="btn btn-subtle text-danger" title="Reset Demo Data">RESET</button>
       </div>
     </header>
 
-    <!-- Main Content Area -->
+    <!-- Main Content Area (Default Tab: Day Planner) -->
     <main class="main-content">
-      
-      <!-- ========================================================================= -->
-      <!-- TAB 1: EXECUTIVE SUMMARIZED DASHBOARD -->
-      <!-- ========================================================================= -->
-      <section id="tab-dashboard" class="tab-view">
-      <script>
-        // Only mark dashboard active if not running in an isolated widget mode
-        if (!document.documentElement.classList.contains('is-widget') && !document.documentElement.classList.contains('is-iframe')) {
-          document.getElementById('tab-dashboard').classList.add('active');
-        }
-      </script>
-        <div class="page-header-flex">
-          <h1 class="page-title serif-title">Dashboard</h1>
-        </div>
-
-        <!-- Top Metric KPI Cards -->
-        <div class="kpi-grid">
-          <!-- KPI 1: Net Financial Surplus / Deficit -->
-          <div class="kpi-card" id="kpiSurplusCard">
-            <div class="kpi-header">
-              <span class="kpi-label">NET CASH SURPLUS / DEFICIT</span>
-              <span class="kpi-icon">💰</span>
-            </div>
-            <div class="kpi-value" id="kpiNetSurplus">₹0.00</div>
-            <div class="kpi-footer">
-              <span class="kpi-badge badge-success" id="kpiSurplusStatus">Healthy Surplus</span>
-              <span class="kpi-subtext" id="kpiRunwayText">3.4 mos runway</span>
-            </div>
-          </div>
-
-          <!-- KPI 2: Today's Time Allocated -->
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">DAY SCHEDULED</span>
-              <span class="kpi-icon">⏱️</span>
-            </div>
-            <div class="kpi-value" id="kpiScheduledHours">0.0h <span class="kpi-unit">/ 24h</span></div>
-            <div class="kpi-footer">
-              <span class="kpi-badge badge-info" id="kpiBlocksCount">0 Blocks</span>
-              <span class="kpi-subtext" id="kpiActiveBlock">Current: None</span>
-            </div>
-          </div>
-
-          <!-- KPI 3: Daily Habits Streak -->
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">TODAY'S HABITS</span>
-              <span class="kpi-icon">🔥</span>
-            </div>
-            <div class="kpi-value" id="kpiHabitsCompleted">0 / 0</div>
-            <div class="kpi-footer">
-              <span class="kpi-badge badge-warning" id="kpiHabitRate">0% Done</span>
-              <span class="kpi-subtext" id="kpiTopStreak">Top Streak: 14d</span>
-            </div>
-          </div>
-
-          <!-- KPI 4: Pending Checklist Tasks -->
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">TASKS & CHECKLIST</span>
-              <span class="kpi-icon">✅</span>
-            </div>
-            <div class="kpi-value" id="kpiTasksPending">0 <span class="kpi-unit">pending</span></div>
-            <div class="kpi-footer">
-              <span class="kpi-badge badge-neutral" id="kpiTasksDueToday">0 Due Today</span>
-              <span class="kpi-subtext" id="kpiTasksCompletedToday">0 done</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Dashboard Split Grid -->
-        <div class="dash-split-grid">
-          <!-- Left Column: Day Planner Snapshot & Current Schedule -->
-          <div class="dash-card">
-            <div class="card-header-flex">
-              <div>
-                <h3 class="card-title">📅 Today's Time Matrix</h3>
-                <p class="card-desc">Active schedule blocks and real-time execution</p>
-              </div>
-              <button class="btn btn-sm btn-outline jump-tab-btn" data-target="dayplanner">Open Planner →</button>
-            </div>
-            <div class="dash-timeline-container" id="dashScheduleTimeline">
-              <!-- Rendered via JS -->
-            </div>
-          </div>
-
-          <!-- Right Column: Goals Progression & Financial Health -->
-          <div class="dash-col-stack">
-            <!-- Goals Progress Preview -->
-            <div class="dash-card">
-              <div class="card-header-flex">
-                <div>
-                  <h3 class="card-title">🎯 Active Goals & Milestones</h3>
-                  <p class="card-desc">Quarterly and annual strategic trajectory</p>
-                </div>
-                <button class="btn btn-sm btn-outline jump-tab-btn" data-target="goals">Manage Goals →</button>
-              </div>
-              <div class="dash-goals-list" id="dashGoalsList">
-                <!-- Rendered via JS -->
-              </div>
-            </div>
-
-            <!-- Financial Runway & Cash Flow Snapshot -->
-            <div class="dash-card">
-              <div class="card-header-flex">
-                <div>
-                  <h3 class="card-title">💵 Cash Flow & Liabilities</h3>
-                  <p class="card-desc">Banks, Inflows vs Loans, Cards, and Expenses</p>
-                </div>
-                <button class="btn btn-sm btn-outline jump-tab-btn" data-target="finance">Open Finance →</button>
-              </div>
-              <div class="dash-finance-mini" id="dashFinanceMini">
-                <!-- Rendered via JS -->
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Daily Priority & Mood Quick Bar -->
-        <div class="dash-card mt-4">
-          <div class="card-header-flex">
-            <div>
-              <h3 class="card-title">⚡ Daily Focus &amp; Mood</h3>
-              <p class="card-desc">Non-negotiable outcomes and date-wise vibe tracking</p>
-            </div>
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <div id="dashTodayMoodBadge" class="dash-mood-badge"></div>
-              <button class="btn btn-sm btn-outline jump-tab-btn" data-target="focus">Focus &amp; Mood →</button>
-            </div>
-          </div>
-          <div class="dash-top3-grid" id="dashTop3Container">
-            <!-- Rendered via JS -->
-          </div>
-        </div>
-      </section>
 
       <!-- ========================================================================= -->
-      <!-- TAB 2: 24-HOUR CIRCULAR DAY PLANNER (Matching Reference Images 1 & 2) -->
+      <!-- TAB 1: 24-HOUR PIXEL TIME PLANNER (Default Active View) -->
       <!-- ========================================================================= -->
-      <section id="tab-dayplanner" class="tab-view">
+      <section id="tab-dayplanner" class="tab-view active">
         <div class="dayplanner-header-wrap">
           <div class="dayplanner-title-row">
-            <div class="dayplanner-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-            <h1 class="dayplanner-title serif-title">DAY PLANNER</h1>
+            <div class="dayplanner-icon-box">
+              <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h2v2H3zM11 1h2v2h-2zM1 3h14v12H1z"/><rect x="3" y="6" width="10" height="7" fill="var(--bg-surface)"/><rect x="4" y="7" width="2" height="2" fill="currentColor"/><rect x="7" y="7" width="2" height="2" fill="currentColor"/><rect x="10" y="7" width="2" height="2" fill="currentColor"/><rect x="4" y="10" width="2" height="2" fill="currentColor"/></svg>
+            </div>
+            <h1 class="dayplanner-title serif-title">TIME PLANNER</h1>
           </div>
-          <p class="dayplanner-subtitle">Drag on the 24-hour clock (15-min intervals) to schedule or edit blocks.</p>
+          <p class="dayplanner-subtitle">Drag across the 24H dial in 15-min blocks to schedule or tap blocks to edit.</p>
         </div>
 
-        <!-- Date Controls Bar -->
+        <!-- Date & Action Controls Bar -->
         <div class="planner-controls-bar">
           <div class="date-stepper">
             <button id="prevDayBtn" class="control-btn" title="Previous Day">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>
+              <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M9 2h2v2H9zM7 4h2v2H7zM5 6h2v4H5zM7 10h2v2H7zM9 12h2v2H9z"/></svg>
             </button>
             <div class="date-input-wrap">
               <input type="date" id="plannerDateInput" class="planner-date-field">
-              <span class="calendar-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
             </div>
             <button id="nextDayBtn" class="control-btn" title="Next Day">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+              <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M5 2h2v2H5zM7 4h2v2H7zM9 6h2v4H9zM7 10h2v2H7zM5 12h2v2H5z"/></svg>
             </button>
-            <button id="todayBtn" class="btn btn-pill">Today</button>
+            <button id="todayBtn" class="btn btn-pill">TODAY</button>
           </div>
 
           <div class="planner-actions">
-            <button id="quickAddBlockBtn" type="button" class="btn btn-pill btn-primary" title="Add new schedule block">
-              <span class="btn-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="svg-icon"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span> + Quick Add
+            <button id="quickAddBlockBtn" type="button" class="btn btn-pill btn-dark" title="Add new schedule block">
+              <svg width="12" height="12" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 2h2v12H7zM2 7h12v2H2z"/></svg>
+              <span>ADD BLOCK</span>
             </button>
-            <button id="replicateYesterdayBtn" type="button" class="btn btn-pill" title="Replicate yesterday's schedule blocks to today">
-              <span class="btn-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Replicate Yesterday
+            <button id="replicateYesterdayBtn" type="button" class="btn btn-pill" title="Clone previous schedule">
+              <svg width="12" height="12" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M8 1h3v3H8zM6 4h4v2H6zM4 6h8v2H4zM7 8h4v3H7zM5 11h4v2H5zM4 13h3v2H4z"/></svg>
+              <span>CLONE PREV</span>
             </button>
           </div>
         </div>
 
-        <!-- Main Day Planner Two-Column Grid (Image 1 & 2 layout) -->
+        <!-- Two-Column Grid -->
         <div class="planner-layout-grid">
-          <!-- Left Column: 24-Hour Circular Clock Dial & Categories Breakdown -->
+          <!-- Left Column: 24-Hour Clock & Categories -->
           <div class="clock-column">
             <div class="clock-card">
               <div class="clock-svg-container" id="clockContainer">
-                <svg id="clockSvg" viewBox="0 0 500 500" class="clock-svg" width="100%" height="100%">
-                  <!-- SVG elements rendered dynamically in app.js -->
-                  <defs>
-                    <filter id="clockGlow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.4"/>
-                    </filter>
-                  </defs>
-                </svg>
+                <svg id="clockSvg" viewBox="0 0 500 500" class="clock-svg" width="100%" height="100%"></svg>
 
                 <!-- Center Hub Overlay -->
                 <div class="clock-center-hub" id="clockCenterHub">
                   <div class="center-time" id="clockLiveTime">22:32</div>
-                  <div class="center-label">NOW</div>
+                  <div class="center-label" id="clockCenterLabel">NOW</div>
+                  <div class="drag-time-preview" id="clockDragTimePreview" style="display:none;"></div>
                 </div>
               </div>
             </div>
 
-            <!-- Hours By Category Breakdown Card (as in Image 1) -->
+            <!-- Category Breakdown Card -->
             <div class="category-breakdown-card">
               <div class="breakdown-header">
-                <span class="breakdown-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-                <h4 class="breakdown-title">HOURS BY CATEGORY</h4>
+                <span class="breakdown-icon">
+                  <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M5 1h6v2H5zM3 3h2v2H3zM11 3h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 13h6v2H5zM7 4h2v5h3v2H7z"/></svg>
+                </span>
+                <h4 class="breakdown-title">TIME ALLOCATION</h4>
               </div>
-              <div class="category-bars-list" id="categoryBarsList">
-                <!-- Rendered dynamically -->
-              </div>
+              <div class="category-bars-list" id="categoryBarsList"></div>
             </div>
           </div>
 
-          <!-- Right Column: Schedule Block List (Matching Image 1 & 2) -->
+          <!-- Right Column: Schedule Timeline -->
           <div class="schedule-column">
             <div class="schedule-header-row">
-              <h2 class="schedule-title">Schedule</h2>
-              <span class="schedule-badge" id="scheduleBlocksBadge">7 blocks</span>
+              <h2 class="schedule-title">DAY TIMELINE</h2>
+              <span class="schedule-badge" id="scheduleBlocksBadge">0 BLOCKS</span>
             </div>
-
-            <!-- Block List Container -->
-            <div class="schedule-list" id="scheduleListContainer">
-              <!-- Empty state or populated block cards rendered dynamically -->
-            </div>
+            <div class="schedule-list" id="scheduleListContainer"></div>
           </div>
         </div>
       </section>
 
       <!-- ========================================================================= -->
-      <!-- TAB 3: FINANCE MANAGER -->
+      <!-- TAB 2: FINANCE TREASURY -->
       <!-- ========================================================================= -->
       <section id="tab-finance" class="tab-view">
         <div class="page-header-flex">
-          <h1 class="page-title serif-title">Finance Management</h1>
+          <div class="dayplanner-title-row">
+            <div class="dayplanner-icon-box">
+              <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M2 3h12v2H2zM1 5h14v8H1zM2 13h12v2H2z"/><rect x="3" y="7" width="10" height="4" fill="var(--bg-surface)"/><rect x="7" y="8" width="2" height="2" fill="currentColor"/></svg>
+            </div>
+            <h1 class="page-title serif-title">FINANCE VAULT</h1>
+          </div>
         </div>
 
-        <!-- Master Financial Surplus / Deficit Engine Banner -->
+        <!-- Master Financial Surplus / Deficit Banner -->
         <div class="finance-hero-banner" id="financeHeroBanner">
           <div class="hero-top-row">
             <div class="hero-surplus-content">
-              <div class="surplus-tagline">PROJECTED NET SURPLUS / DEFICIT</div>
-              <div class="surplus-large-figure" id="bannerSurplusFigure">+₹1,24,500.00</div>
+              <div class="surplus-tagline">NET PROJECTED CASH RESERVE</div>
+              <div class="surplus-large-figure" id="bannerSurplusFigure">+₹0.00</div>
               <div class="surplus-explanation" id="bannerSurplusExplanation">
-                Total Bank Cash (₹3,15,000) + Inflows (₹2,18,500) − Liabilities & Future Outflows (₹94,000)
+                Bank Cash + Expected Inflows − Liabilities &amp; Outflows
               </div>
             </div>
             <div class="hero-actions-top-right">
-              <button id="copyAiFinancePromptBtn" class="ai-copy-btn" title="Copy complete financial status & due dates as AI prompt for advice">
-                <span class="ai-copy-icon">✨</span>
-                <span class="ai-copy-text">Copy for AI Advisor</span>
+              <button id="copyAiFinancePromptBtn" class="ai-copy-btn" title="Copy financial snapshot for AI Advisor">
+                <span class="ai-copy-icon">
+                  <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h2v4H7zM7 11h2v4H7zM1 7h4v2H1zM11 7h4v2h-4zM5 5h6v6H5z"/></svg>
+                </span>
+                <span class="ai-copy-text">AI ADVISOR PROMPT</span>
               </button>
-              <button id="previewAiPromptBtn" class="ai-preview-btn" title="Preview complete AI financial advisory prompt">
-                <span>👁️</span>
+              <button id="previewAiPromptBtn" class="ai-preview-btn" title="Preview complete AI advisory prompt">
+                <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M4 4h8v2H4zM2 6h12v4H2zM4 10h8v2H4z"/><rect x="6" y="6" width="4" height="4" fill="#0b0c10"/><rect x="7" y="7" width="2" height="2" fill="#38bdf8"/></svg>
               </button>
             </div>
           </div>
           <div class="hero-stats-row">
             <div class="hero-stat-pill">
-              <span class="stat-lbl">Liquid Bank Cash</span>
-              <span class="stat-val font-mono" id="statBankTotal">₹3,15,000.00</span>
+              <span class="stat-lbl">LIQUID BANK CASH</span>
+              <span class="stat-val font-mono" id="statBankTotal">₹0.00</span>
             </div>
             <div class="hero-stat-pill">
-              <span class="stat-lbl">Expected Inflows</span>
-              <span class="stat-val font-mono text-success" id="statInflowsTotal">+₹2,18,500.00</span>
+              <span class="stat-lbl">EXPECTED INFLOWS</span>
+              <span class="stat-val font-mono text-success" id="statInflowsTotal">+₹0.00</span>
             </div>
             <div class="hero-stat-pill">
-              <span class="stat-lbl">Total Liabilities Due</span>
-              <span class="stat-val font-mono text-danger" id="statOutflowsTotal">−₹94,000.00</span>
+              <span class="stat-lbl">LIABILITIES DUE</span>
+              <span class="stat-val font-mono text-danger" id="statOutflowsTotal">−₹0.00</span>
             </div>
             <div class="hero-stat-pill">
-              <span class="stat-lbl">Wishlist Total</span>
-              <span class="stat-val font-mono text-muted" id="statWishlistTotal">₹1,69,990.00</span>
+              <span class="stat-lbl">WISHLIST TOTAL</span>
+              <span class="stat-val font-mono text-muted" id="statWishlistTotal">₹0.00</span>
             </div>
           </div>
         </div>
 
-        <!-- Finance Manager Modules Tabs / Switcher -->
+        <!-- Finance Subtabs (Grid-Wrapped cleanly on Mobile) -->
         <div class="finance-nav-tabs">
-          <button class="finance-subtab active" data-fintab="banks">i. Bank Accounts (<span id="countBanks">0</span>)</button>
-          <button class="finance-subtab" data-fintab="loans">ii. Loans Due (<span id="countLoans">0</span>)</button>
-          <button class="finance-subtab" data-fintab="cards">iii. Credit Cards (<span id="countCards">0</span>)</button>
-          <button class="finance-subtab" data-fintab="inflows">iv. Expected Inflows (<span id="countInflows">0</span>)</button>
-          <button class="finance-subtab" data-fintab="expenses">v. Future Expenses (<span id="countExpenses">0</span>)</button>
-          <button class="finance-subtab" data-fintab="wishlist">vii. Things to Buy (<span id="countWishlist">0</span>)</button>
+          <button class="finance-subtab active" data-fintab="banks">i. BANKS (<span id="countBanks">0</span>)</button>
+          <button class="finance-subtab" data-fintab="loans">ii. LOANS (<span id="countLoans">0</span>)</button>
+          <button class="finance-subtab" data-fintab="cards">iii. CARDS (<span id="countCards">0</span>)</button>
+          <button class="finance-subtab" data-fintab="inflows">iv. INFLOWS (<span id="countInflows">0</span>)</button>
+          <button class="finance-subtab" data-fintab="expenses">v. EXPENSES (<span id="countExpenses">0</span>)</button>
+          <button class="finance-subtab" data-fintab="wishlist">vi. WISHLIST (<span id="countWishlist">0</span>)</button>
         </div>
 
-        <!-- Subtab Content Panels -->
+        <!-- Subtab Panels -->
         <div class="finance-panel-container">
-          <!-- 1. Bank Accounts Panel -->
+          <!-- 1. Bank Accounts -->
           <div class="fin-panel active" id="fpanel-banks">
             <div class="panel-action-bar">
-              <h3 class="panel-heading">Available Bank & Cash Reserves</h3>
-              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('bank')">+ Add Bank Account</button>
+              <h3 class="panel-heading">BANK RESERVES</h3>
+              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('bank')">+ ADD BANK</button>
             </div>
             <div class="fin-table-wrap">
               <table class="fin-table">
@@ -539,11 +382,11 @@
             </div>
           </div>
 
-          <!-- 2. Loans Due Panel -->
+          <!-- 2. Loans Due -->
           <div class="fin-panel" id="fpanel-loans">
             <div class="panel-action-bar">
-              <h3 class="panel-heading">Active Loans & EMI Obligations</h3>
-              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('loan')">+ Add Loan / EMI</button>
+              <h3 class="panel-heading">LOANS &amp; EMIS</h3>
+              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('loan')">+ ADD LOAN</button>
             </div>
             <div class="fin-table-wrap">
               <table class="fin-table">
@@ -563,11 +406,11 @@
             </div>
           </div>
 
-          <!-- 3. Credit Cards Due Panel -->
+          <!-- 3. Credit Cards -->
           <div class="fin-panel" id="fpanel-cards">
             <div class="panel-action-bar">
-              <h3 class="panel-heading">Credit Card Statements & Outstanding Balances</h3>
-              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('card')">+ Add Credit Card</button>
+              <h3 class="panel-heading">CREDIT CARDS</h3>
+              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('card')">+ ADD CARD</button>
             </div>
             <div class="fin-table-wrap">
               <table class="fin-table">
@@ -587,11 +430,11 @@
             </div>
           </div>
 
-          <!-- 4. Expected Inflows Panel -->
+          <!-- 4. Expected Inflows -->
           <div class="fin-panel" id="fpanel-inflows">
             <div class="panel-action-bar">
-              <h3 class="panel-heading">Expected Income & Inflows</h3>
-              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('inflow')">+ Add Expected Inflow</button>
+              <h3 class="panel-heading">EXPECTED INFLOWS</h3>
+              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('inflow')">+ ADD INFLOW</button>
             </div>
             <div class="fin-table-wrap">
               <table class="fin-table">
@@ -611,11 +454,11 @@
             </div>
           </div>
 
-          <!-- 5. Future Expenses Panel -->
+          <!-- 5. Future Expenses -->
           <div class="fin-panel" id="fpanel-expenses">
             <div class="panel-action-bar">
-              <h3 class="panel-heading">Upcoming Expenses & Bills</h3>
-              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('expense')">+ Add Future Expense</button>
+              <h3 class="panel-heading">UPCOMING EXPENSES</h3>
+              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('expense')">+ ADD EXPENSE</button>
             </div>
             <div class="fin-table-wrap">
               <table class="fin-table">
@@ -635,11 +478,11 @@
             </div>
           </div>
 
-          <!-- 7. Things to Buy / Wishlist Panel -->
+          <!-- 6. Wishlist -->
           <div class="fin-panel" id="fpanel-wishlist">
             <div class="panel-action-bar">
-              <h3 class="panel-heading">Things to Buy / Wishlist & Capital Allocation</h3>
-              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('wishlist')">+ Add Item</button>
+              <h3 class="panel-heading">PURCHASE WISHLIST</h3>
+              <button class="btn btn-dark btn-sm" onclick="app.finance.openModal('wishlist')">+ ADD ITEM</button>
             </div>
             <div class="fin-table-wrap">
               <table class="fin-table">
@@ -662,126 +505,136 @@
       </section>
 
       <!-- ========================================================================= -->
-      <!-- TAB 4: GOALS & STRATEGY (Matching Reference Image 3) -->
+      <!-- TAB 3: STRATEGIC GOALS -->
       <!-- ========================================================================= -->
       <section id="tab-goals" class="tab-view">
         <div class="page-header-flex">
-          <div>
-            <h1 class="page-title serif-title">Strategic Goals</h1>
+          <div class="dayplanner-title-row">
+            <div class="dayplanner-icon-box">
+              <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h8v2H4zM2 3h2v2H2zM12 3h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2zM2 11h2v2H2zM12 11h2v2h-2zM4 13h8v2H4zM6 6h4v4H6z"/></svg>
+            </div>
+            <h1 class="page-title serif-title">STRATEGIC GOALS</h1>
           </div>
           <button id="addNewGoalBtn" class="btn btn-dark">
-            <span class="btn-icon">+</span> Create New Goal
+            <span>+ NEW GOAL</span>
           </button>
         </div>
 
-        <!-- Goals Cards Container -->
-        <div class="goals-card-list" id="goalsCardsContainer">
-          <!-- Rendered dynamically matching Reference Image 3 -->
-        </div>
+        <div class="goals-card-list" id="goalsCardsContainer"></div>
       </section>
 
       <!-- ========================================================================= -->
-      <!-- TAB 5: HABIT STREAK COUNTER -->
+      <!-- TAB 4: HABIT STREAKS -->
       <!-- ========================================================================= -->
       <section id="tab-habits" class="tab-view">
         <div class="page-header-flex">
-          <h1 class="page-title serif-title">Habit Streak Counter</h1>
+          <div class="dayplanner-title-row">
+            <div class="dayplanner-icon-box">
+              <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f97316" d="M7 1h2v2H7zM6 3h4v2H6zM4 5h8v2H4zM3 7h10v4H3zM4 11h8v2H4zM6 13h4v2H6z"/><rect x="7" y="8" width="2" height="4" fill="#fbbf24"/></svg>
+            </div>
+            <h1 class="page-title serif-title">HABIT STREAKS</h1>
+          </div>
           <button id="addNewHabitBtn" class="btn btn-dark">
-            <span class="btn-icon">+</span> Add New Habit
+            <span>+ NEW HABIT</span>
           </button>
         </div>
 
-        <!-- Habit Summary Stats -->
         <div class="habit-stats-strip">
           <div class="h-stat-box">
             <span class="h-stat-number" id="habitsTodayDone">0 / 0</span>
-            <span class="h-stat-label">Done Today</span>
+            <span class="h-stat-label">DONE TODAY</span>
           </div>
           <div class="h-stat-box">
-            <span class="h-stat-number font-fire" id="habitsActiveStreaks">0 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;color:#f97316;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
-            <span class="h-stat-label">Active Streaks</span>
+            <span class="h-stat-number font-fire" id="habitsActiveStreaks">0</span>
+            <span class="h-stat-label">ACTIVE STREAKS</span>
           </div>
           <div class="h-stat-box">
             <span class="h-stat-number" id="habitsWeeklyRate">0%</span>
-            <span class="h-stat-label">Weekly Consistency</span>
+            <span class="h-stat-label">CONSISTENCY</span>
           </div>
           <div class="h-stat-box">
-            <span class="h-stat-number font-gold" id="habitsAllTimeBest">0d <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;color:#eab308;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></span>
-            <span class="h-stat-label">Best Record</span>
+            <span class="h-stat-number font-gold" id="habitsAllTimeBest">0d</span>
+            <span class="h-stat-label">BEST RECORD</span>
           </div>
         </div>
 
-        <!-- Habits Cards Grid -->
-        <div class="habits-grid" id="habitsGridContainer">
-          <!-- Rendered dynamically -->
-        </div>
+        <div class="habits-grid" id="habitsGridContainer"></div>
       </section>
 
       <!-- ========================================================================= -->
-      <!-- TAB 6: CHECKLIST & MASTER TASK HUB -->
+      <!-- TAB 5: CHECKLIST & TASKS -->
       <!-- ========================================================================= -->
       <section id="tab-checklist" class="tab-view">
         <div class="page-header-flex">
-          <h1 class="page-title serif-title">Checklist &amp; Tasks</h1>
+          <div class="dayplanner-title-row">
+            <div class="dayplanner-icon-box">
+              <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M2 2h12v12H2z"/><rect x="4" y="4" width="8" height="8" fill="var(--bg-surface)"/><path fill="currentColor" d="M5 8h2v2H5zM7 10h2v1H7zM9 7h2v3H9zM11 5h1v2h-1z"/></svg>
+            </div>
+            <h1 class="page-title serif-title">TASK CHECKLIST</h1>
+          </div>
         </div>
 
         <!-- Quick Add Task Bar -->
         <div class="task-quick-add-bar">
-          <input type="text" id="quickTaskTitle" class="quick-task-input" placeholder="+ Add a new task... (Press Enter to save)">
+          <input type="text" id="quickTaskTitle" class="quick-task-input" placeholder="+ Add new task...">
           <select id="quickTaskPriority" class="task-select">
-            <option value="high">P1 — High</option>
-            <option value="medium" selected>P2 — Medium</option>
-            <option value="low">P3 — Low</option>
+            <option value="high">P1 — HIGH</option>
+            <option value="medium" selected>P2 — MED</option>
+            <option value="low">P3 — LOW</option>
           </select>
           <select id="quickTaskTag" class="task-select">
-            <option value="Work">Work</option>
-            <option value="Personal">Personal</option>
-            <option value="Finance">Finance</option>
-            <option value="Health">Health</option>
-            <option value="Learning">Learning</option>
+            <option value="Work">WORK</option>
+            <option value="Personal">PERSONAL</option>
+            <option value="Finance">FINANCE</option>
+            <option value="Health">HEALTH</option>
+            <option value="Learning">LEARNING</option>
           </select>
           <input type="date" id="quickTaskDate" class="task-date-input">
-          <button id="quickTaskSubmitBtn" class="btn btn-dark">Add Task</button>
+          <button id="quickTaskSubmitBtn" class="btn btn-dark">+ ADD TASK</button>
         </div>
 
         <!-- Task Filters -->
         <div class="task-filters-bar">
           <div class="filter-pills">
-            <button class="filter-pill active" data-taskfilter="all">All Tasks (<span id="countTaskAll">0</span>)</button>
-            <button class="filter-pill" data-taskfilter="today">Today (<span id="countTaskToday">0</span>)</button>
-            <button class="filter-pill" data-taskfilter="upcoming">Upcoming (<span id="countTaskUpcoming">0</span>)</button>
-            <button class="filter-pill" data-taskfilter="completed">Completed (<span id="countTaskCompleted">0</span>)</button>
+            <button class="filter-pill active" data-taskfilter="all">ALL (<span id="countTaskAll">0</span>)</button>
+            <button class="filter-pill" data-taskfilter="today">TODAY (<span id="countTaskToday">0</span>)</button>
+            <button class="filter-pill" data-taskfilter="upcoming">UPCOMING (<span id="countTaskUpcoming">0</span>)</button>
+            <button class="filter-pill" data-taskfilter="completed">DONE (<span id="countTaskCompleted">0</span>)</button>
           </div>
           <div class="task-meta-stats" id="taskCompletionBarWrap">
-            <span id="taskProgressLabel">0% Completed</span>
+            <span id="taskProgressLabel">0% COMPLETED</span>
             <div class="mini-progress-track">
               <div class="mini-progress-fill" id="taskProgressFill" style="width: 0%;"></div>
             </div>
           </div>
         </div>
 
-        <!-- Tasks List Container -->
-        <div class="checklist-items-container" id="checklistItemsContainer">
-          <!-- Rendered dynamically -->
-        </div>
+        <div class="checklist-items-container" id="checklistItemsContainer"></div>
       </section>
 
       <!-- ========================================================================= -->
-      <!-- TAB 7: FOCUS ENGINE & DATE-WISE MOOD TRACKER -->
+      <!-- TAB 6: FOCUS & MOOD TRACKER -->
       <!-- ========================================================================= -->
       <section id="tab-focus" class="tab-view">
         <div class="page-header">
-          <h1 class="page-title serif-title">Daily Focus &amp; Mood Tracker</h1>
-          <p class="page-subtitle">Prioritize non-negotiable outcomes, capture thoughts, and track emotional flow and energy levels day by day.</p>
+          <div class="dayplanner-title-row">
+            <div class="dayplanner-icon-box">
+              <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M8 1h3v3H8zM6 4h4v2H6zM4 6h8v2H4zM7 8h4v3H7zM5 11h4v2H5zM4 13h3v2H4z"/></svg>
+            </div>
+            <h1 class="page-title serif-title">FOCUS &amp; VIBE</h1>
+          </div>
+          <p class="page-subtitle">Lock top 3 priorities, capture rapid thoughts, and log daily energy &amp; flow.</p>
         </div>
 
         <div class="focus-grid">
           <!-- Top 3 Non-Negotiable Priorities -->
           <div class="focus-card">
             <div class="focus-card-header">
-              <span class="focus-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+              <span class="focus-icon">
+                <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#38bdf8" d="M4 1h8v2H4zM2 3h2v2H2zM12 3h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2zM2 11h2v2H2zM12 11h2v2h-2zM4 13h8v2H4zM6 6h4v4H6z"/></svg>
+              </span>
               <div>
-                <h3 class="focus-title">Top 3 Non-Negotiable Priorities Today</h3>
+                <h3 class="focus-title">TOP 3 PRIORITIES</h3>
               </div>
             </div>
             <div class="top3-inputs-wrap">
@@ -803,12 +656,14 @@
             </div>
           </div>
 
-          <!-- Quick Brain Dump Capture -->
+          <!-- Brain Dump -->
           <div class="focus-card">
             <div class="focus-card-header">
-              <span class="focus-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/><circle cx="12" cy="12" r="10"/></svg></span>
+              <span class="focus-icon">
+                <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#a855f7" d="M3 2h10v2H3zM2 4h12v7H2zM4 11h8v2H4zM6 13h4v2H6z"/><rect x="5" y="6" width="2" height="2" fill="#fff"/><rect x="9" y="6" width="2" height="2" fill="#fff"/></svg>
+              </span>
               <div>
-                <h3 class="focus-title">Frictionless Brain Dump</h3>
+                <h3 class="focus-title">BRAIN DUMP</h3>
               </div>
             </div>
             <div class="brain-dump-input-box">
@@ -817,143 +672,103 @@
           </div>
         </div>
 
-        <!-- Date-Wise Mood & Energy Tracker -->
+        <!-- Mood & Energy Tracker -->
         <div class="focus-card mt-4 mood-tracker-card" id="moodTrackerCard">
           <div class="mood-tracker-header">
             <div class="mood-title-wrap">
-              <span class="mood-header-icon">✨</span>
+              <span class="mood-header-icon">
+                <svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fbbf24" d="M7 1h2v4H7zM7 11h2v4H7zM1 7h4v2H1zM11 7h4v2h-4zM5 5h6v6H5z"/><rect x="7" y="7" width="2" height="2" fill="#fff"/></svg>
+              </span>
               <div>
-                <h3 class="focus-title">Date-Wise Mood &amp; Energy Tracker</h3>
-                <p class="mood-subtitle" id="moodSubtitleDate">Track emotional state, energy levels, and daily drivers day by day</p>
+                <h3 class="focus-title">MOOD &amp; ENERGY LOG</h3>
+                <p class="mood-subtitle" id="moodSubtitleDate">Track vibe &amp; focus day by day</p>
               </div>
             </div>
-            
-            <!-- Date Navigator Controls -->
+
             <div class="mood-date-controls">
               <button type="button" class="btn-icon-nav" id="moodPrevDateBtn" title="Previous Day">◀</button>
               <input type="date" id="moodDateInput" class="mood-date-input" title="Select Date">
               <button type="button" class="btn-icon-nav" id="moodNextDateBtn" title="Next Day">▶</button>
-              <button type="button" class="btn btn-xs btn-pill" id="moodTodayBtn">Today</button>
+              <button type="button" class="btn btn-xs btn-pill" id="moodTodayBtn">TODAY</button>
             </div>
           </div>
 
-          <!-- 7-Day Date-Wise Mini Strip / Calendar Bar -->
-          <div class="mood-week-strip" id="moodWeekStrip">
-            <!-- Dynamically populated 7-day strip -->
-          </div>
+          <div class="mood-week-strip" id="moodWeekStrip"></div>
 
-          <!-- Mood Spectrum Selection Grid -->
           <div class="mood-selector-section">
-            <label class="mood-section-label">How are you feeling on this date?</label>
-            <div class="mood-emojis-grid" id="moodEmojisGrid">
-              <!-- Dynamically populated 8 mood buttons -->
-            </div>
+            <label class="mood-section-label">HOW ARE YOU FEELING ON THIS DATE?</label>
+            <div class="mood-emojis-grid" id="moodEmojisGrid"></div>
           </div>
 
-          <!-- Energy & Influencing Factors Grid -->
           <div class="mood-details-grid">
-            <!-- Energy & Focus Slider -->
             <div class="mood-energy-col">
               <div class="mood-slider-header">
-                <label class="mood-section-label">Energy &amp; Focus Level</label>
-                <span class="mood-energy-badge" id="moodEnergyValText">8 / 10 • High Drive</span>
+                <label class="mood-section-label">ENERGY &amp; FOCUS LEVEL</label>
+                <span class="mood-energy-badge" id="moodEnergyValText">8 / 10</span>
               </div>
               <input type="range" id="moodEnergySlider" min="1" max="10" value="8" class="energy-slider mood-slider">
               <div class="mood-energy-ticks">
-                <span>1 Drained</span>
-                <span>5 Steady</span>
-                <span>10 Peak Flow</span>
+                <span>1 DRAINED</span>
+                <span>5 STEADY</span>
+                <span>10 PEAK FLOW</span>
               </div>
             </div>
 
-            <!-- Mood Factors / Triggers -->
             <div class="mood-factors-col">
-              <label class="mood-section-label">What influenced your mood?</label>
-              <div class="mood-tags-wrap" id="moodTagsWrap">
-                <!-- Dynamically populated tag chips -->
-              </div>
+              <label class="mood-section-label">WHAT INFLUENCED YOUR MOOD?</label>
+              <div class="mood-tags-wrap" id="moodTagsWrap"></div>
             </div>
           </div>
 
-          <!-- Daily Reflection & Micro-Note -->
           <div class="mood-note-row">
             <div class="mood-note-header">
-              <label class="mood-section-label">Daily Note &amp; Gratitude</label>
-              <span class="mood-save-status" id="moodSaveStatus">✓ Saved</span>
+              <label class="mood-section-label">DAILY LOG &amp; GRATITUDE</label>
+              <span class="mood-save-status" id="moodSaveStatus">✓ SAVED</span>
             </div>
-            <input type="text" id="moodNoteInput" class="form-input mood-note-input" placeholder="What shaped your mood today? Key win, gratitude, or breakthrough...">
+            <input type="text" id="moodNoteInput" class="form-input mood-note-input" placeholder="Key win, gratitude, or breakthrough today...">
           </div>
         </div>
       </section>
 
     </main>
 
-    <!-- Mobile-Native Bottom Navigation Bar (Samsung Galaxy A15 5G Ergonomic Thumb Zone) -->
+    <!-- Mobile Bottom Navigation Bar (Home Removed — 6 Crisp Pixel Nav Buttons) -->
     <nav class="mobile-bottom-nav" id="mobileBottomNav">
-      <button class="mobile-nav-btn active" data-tab="dashboard">
+      <button class="mobile-nav-btn active" data-tab="dayplanner">
         <div class="mobile-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
-            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
-            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
-            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M5 1h6v2H5zM3 3h2v2H3zM11 3h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 13h6v2H5zM7 4h2v5h3v2H7z"/></svg>
         </div>
-        <span class="mobile-nav-label">Home</span>
-      </button>
-      <button class="mobile-nav-btn" data-tab="dayplanner">
-        <div class="mobile-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-        </div>
-        <span class="mobile-nav-label">Planner</span>
+        <span class="mobile-nav-label">PLANNER</span>
       </button>
       <button class="mobile-nav-btn" data-tab="finance">
         <div class="mobile-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
-            <circle cx="12" cy="12" r="2"></circle>
-            <path d="M6 12h.01M18 12h.01"></path>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M2 3h12v2H2zM1 5h14v8H1zM2 13h12v2H2z"/><rect x="3" y="7" width="10" height="4" fill="var(--bg-surface)"/><rect x="7" y="8" width="2" height="2" fill="currentColor"/></svg>
         </div>
-        <span class="mobile-nav-label">Finance</span>
+        <span class="mobile-nav-label">FINANCE</span>
       </button>
       <button class="mobile-nav-btn" data-tab="goals">
         <div class="mobile-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <circle cx="12" cy="12" r="6"></circle>
-            <circle cx="12" cy="12" r="2"></circle>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h8v2H4zM2 3h2v2H2zM12 3h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2zM2 11h2v2H2zM12 11h2v2h-2zM4 13h8v2H4zM6 6h4v4H6z"/></svg>
         </div>
-        <span class="mobile-nav-label">Goals</span>
+        <span class="mobile-nav-label">GOALS</span>
       </button>
       <button class="mobile-nav-btn" data-tab="habits">
         <div class="mobile-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h2v2H7zM6 3h4v2H6zM4 5h8v2H4zM3 7h10v4H3zM4 11h8v2H4zM6 13h4v2H6z"/><rect x="7" y="8" width="2" height="4" fill="var(--bg-surface)"/></svg>
         </div>
-        <span class="mobile-nav-label">Habits</span>
+        <span class="mobile-nav-label">HABITS</span>
       </button>
       <button class="mobile-nav-btn" data-tab="checklist">
         <div class="mobile-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 11l3 3L22 4"></path>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M2 2h12v12H2z"/><rect x="4" y="4" width="8" height="8" fill="var(--bg-surface)"/><path fill="currentColor" d="M5 8h2v2H5zM7 10h2v1H7zM9 7h2v3H9zM11 5h1v2h-1z"/></svg>
         </div>
-        <span class="mobile-nav-label">Tasks</span>
+        <span class="mobile-nav-label">TASKS</span>
       </button>
       <button class="mobile-nav-btn" data-tab="focus">
         <div class="mobile-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M8 1h3v3H8zM6 4h4v2H6zM4 6h8v2H4zM7 8h4v3H7zM5 11h4v2H5zM4 13h3v2H4z"/></svg>
         </div>
-        <span class="mobile-nav-label">Focus</span>
+        <span class="mobile-nav-label">FOCUS</span>
       </button>
     </nav>
 
@@ -966,27 +781,27 @@
       <div class="modal-card">
         <div class="modal-handle"></div>
         <div class="modal-header">
-          <h3 class="modal-title" id="blockModalTitle">Add Schedule Block</h3>
+          <h3 class="modal-title" id="blockModalTitle">ADD TIME BLOCK</h3>
           <button class="modal-close-btn" onclick="app.planner.closeModal()">&times;</button>
         </div>
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Block Title</label>
-            <input type="text" id="modalBlockTitle" class="form-input" placeholder="e.g. WORK @ FINX, Sleep, Gym, Deep Work">
+            <label class="form-label">BLOCK TITLE</label>
+            <input type="text" id="modalBlockTitle" class="form-input" placeholder="e.g. Deep Work, Sleep, Gym">
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label">Start Time (24h)</label>
+              <label class="form-label">START TIME (24H)</label>
               <input type="time" id="modalBlockStart" class="form-input" step="900" value="09:00">
             </div>
             <div class="form-group">
-              <label class="form-label">End Time (24h)</label>
+              <label class="form-label">END TIME (24H)</label>
               <input type="time" id="modalBlockEnd" class="form-input" step="900" value="10:30">
             </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label">Category</label>
+              <label class="form-label">CATEGORY</label>
               <select id="modalBlockCategory" class="form-input">
                 <option value="WORK">WORK</option>
                 <option value="OFFICE">OFFICE</option>
@@ -998,85 +813,81 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Sector Color</label>
+              <label class="form-label">BLOCK COLOR</label>
               <input type="color" id="modalBlockColor" class="form-color-picker" value="#8b5cf6">
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" onclick="app.planner.closeModal()">Cancel</button>
-          <button id="saveBlockBtn" class="btn btn-dark">Save Block</button>
+          <button class="btn btn-outline" onclick="app.planner.closeModal()">CANCEL</button>
+          <button id="saveBlockBtn" class="btn btn-dark">SAVE BLOCK</button>
         </div>
       </div>
     </div>
 
-    <!-- Modal 2: Goal Edit / Milestone / Notes / Attachments Modal -->
+    <!-- Modal 2: Goal Edit / Create -->
     <div id="goalModal" class="modal-backdrop">
       <div class="modal-card modal-lg">
         <div class="modal-handle"></div>
         <div class="modal-header">
-          <h3 class="modal-title" id="goalModalTitle">Strategic Goal</h3>
+          <h3 class="modal-title" id="goalModalTitle">STRATEGIC GOAL</h3>
           <button class="modal-close-btn" onclick="app.goals.closeModal()">&times;</button>
         </div>
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Goal Title</label>
-            <input type="text" id="modalGoalTitle" class="form-input" placeholder="e.g. BUILD A NOTION TEMPLATE">
+            <label class="form-label">GOAL TITLE</label>
+            <input type="text" id="modalGoalTitle" class="form-input" placeholder="e.g. BUILD A SYSTEM">
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label">Total Steps Required</label>
+              <label class="form-label">TOTAL STEPS</label>
               <input type="number" id="modalGoalTotalSteps" class="form-input" min="1" value="5">
             </div>
             <div class="form-group">
-              <label class="form-label">Current Completed Steps</label>
+              <label class="form-label">COMPLETED STEPS</label>
               <input type="number" id="modalGoalCurrentSteps" class="form-input" min="0" value="0">
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Notes & Strategy (Markdown / Bullets)</label>
-            <textarea id="modalGoalNotes" class="form-textarea" rows="4" placeholder="• Define database schema&#10;• Design executive typography&#10;• Prepare launch documentation"></textarea>
+            <label class="form-label">NOTES &amp; STRATEGY (BULLETS)</label>
+            <textarea id="modalGoalNotes" class="form-textarea" rows="4" placeholder="• Strategy milestone 1&#10;• Strategy milestone 2"></textarea>
           </div>
           <div class="form-group">
-            <label class="form-label">Target Deadline</label>
+            <label class="form-label">TARGET DEADLINE</label>
             <input type="date" id="modalGoalDeadline" class="form-input">
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" onclick="app.goals.closeModal()">Cancel</button>
-          <button id="saveGoalBtn" class="btn btn-dark">Save Goal</button>
+          <button class="btn btn-outline" onclick="app.goals.closeModal()">CANCEL</button>
+          <button id="saveGoalBtn" class="btn btn-dark">SAVE GOAL</button>
         </div>
       </div>
     </div>
 
-    <!-- Modal 3: Add Doc / Attachment Modal -->
+    <!-- Modal 3: Attach Document or Link -->
     <div id="attachmentModal" class="modal-backdrop">
       <div class="modal-card">
         <div class="modal-handle"></div>
         <div class="modal-header">
-          <h3 class="modal-title">Attach Document or Link</h3>
+          <h3 class="modal-title">ATTACH DOC OR LINK</h3>
           <button class="modal-close-btn" onclick="app.goals.closeAttachModal()">&times;</button>
         </div>
         <div class="modal-body">
-          <!-- Switcher Tabs: Upload File vs Web Link -->
           <div class="attach-modal-tabs">
-            <button type="button" class="attach-tab-btn active" id="tabBtnUpload" onclick="app.goals.switchAttachTab('upload')">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> Upload File
-            </button>
-            <button type="button" class="attach-tab-btn" id="tabBtnLink" onclick="app.goals.switchAttachTab('link')">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Web / Notion Link
-            </button>
+            <button type="button" class="attach-tab-btn active" id="tabBtnUpload" onclick="app.goals.switchAttachTab('upload')">UPLOAD FILE</button>
+            <button type="button" class="attach-tab-btn" id="tabBtnLink" onclick="app.goals.switchAttachTab('link')">WEB LINK</button>
           </div>
 
-          <!-- Tab Content 1: Upload File -->
           <div id="tabContentUpload" class="attach-tab-pane active">
             <div class="file-drop-area" id="fileDropArea" onclick="document.getElementById('modalFileInput').click()">
-              <div class="drop-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg></div>
-              <div class="drop-main-text">Click to choose a file from your device</div>
-              <div class="drop-sub-text">or drag &amp; drop (PDF, Word, Excel, Images, Notes, Code — up to 4MB)</div>
+              <div class="drop-icon">
+                <svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h7l4 4v10H2V1z"/><rect x="4" y="3" width="5" height="2" fill="var(--bg-surface)"/><path fill="var(--bg-surface)" d="M7 7h2v5H7zM5 9h6v1H5z"/></svg>
+              </div>
+              <div class="drop-main-text">TAP TO CHOOSE FILE</div>
+              <div class="drop-sub-text">PDF, Docs, Sheets, Images, Notes (Saved locally)</div>
               <input type="file" id="modalFileInput" style="display:none;" onchange="app.goals.handleModalFileSelect(this)">
             </div>
-            
+
             <div id="modalFilePreview" class="modal-file-preview" style="display:none;">
               <div class="preview-left">
                 <span class="preview-type-badge" id="previewBadge">FILE</span>
@@ -1085,133 +896,154 @@
                   <div class="preview-filesize" id="previewFilesize"></div>
                 </div>
               </div>
-              <button type="button" class="btn btn-pill btn-sm" onclick="app.goals.clearModalFile()">Change</button>
+              <button type="button" class="btn btn-pill btn-sm" onclick="app.goals.clearModalFile()">CHANGE</button>
             </div>
 
-            <div class="form-group" style="margin-top: 14px;">
-              <label class="form-label">Document Name <span class="form-label-sub">(Auto-filled from file)</span></label>
+            <div class="form-group" style="margin-top: 12px;">
+              <label class="form-label">DOCUMENT TITLE</label>
               <input type="text" id="attachModalFileTitle" class="form-input" placeholder="e.g. Project Roadmap">
             </div>
           </div>
 
-          <!-- Tab Content 2: Web / Notion Link -->
           <div id="tabContentLink" class="attach-tab-pane" style="display:none;">
             <div class="form-group">
-              <label class="form-label">URL or Link</label>
-              <input type="text" id="attachModalUrl" class="form-input" placeholder="https://notion.so/... or https://drive.google.com/..." oninput="app.goals.handleUrlInput(this.value)">
-              <div class="form-hint">Paste any Notion page, Google Drive doc, Figma file, or website link.</div>
+              <label class="form-label">URL / LINK</label>
+              <input type="text" id="attachModalUrl" class="form-input" placeholder="https://..." oninput="app.goals.handleUrlInput(this.value)">
             </div>
             <div class="form-group">
-              <label class="form-label">Title <span class="form-label-sub">(Auto-detected if left empty)</span></label>
-              <input type="text" id="attachModalLinkTitle" class="form-input" placeholder="e.g. Notion Product Specs">
+              <label class="form-label">TITLE</label>
+              <input type="text" id="attachModalLinkTitle" class="form-input" placeholder="e.g. Workspace Docs">
             </div>
             <div class="form-group">
-              <label class="form-label">Document Type</label>
+              <label class="form-label">TYPE</label>
               <select id="attachModalLinkType" class="form-input">
-                <option value="Notion">Notion Page / Doc</option>
+                <option value="Notion">Notion Page</option>
                 <option value="PDF">PDF Document</option>
-                <option value="Sheet">Spreadsheet / Excel</option>
-                <option value="Doc">Word Document / Docs</option>
-                <option value="Figma">Figma / Design</option>
-                <option value="Code">Code / GitHub</option>
-                <option value="Link">Web Link / Resource</option>
+                <option value="Sheet">Spreadsheet</option>
+                <option value="Doc">Document</option>
+                <option value="Figma">Design</option>
+                <option value="Code">Code / Repo</option>
+                <option value="Link">Web Link</option>
               </select>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" onclick="app.goals.closeAttachModal()">Cancel</button>
-          <button id="saveAttachmentBtn" class="btn btn-dark" onclick="app.goals.saveAttachment()">Attach Document</button>
+          <button class="btn btn-outline" onclick="app.goals.closeAttachModal()">CANCEL</button>
+          <button id="saveAttachmentBtn" class="btn btn-dark" onclick="app.goals.saveAttachment()">ATTACH</button>
         </div>
       </div>
     </div>
 
-    <!-- Modal 4: Finance Item Modal (Universal for Bank, Loan, Card, Inflow, Expense, Wishlist) -->
+    <!-- Modal 4: Finance Item Modal -->
     <div id="financeModal" class="modal-backdrop">
       <div class="modal-card">
         <div class="modal-handle"></div>
         <div class="modal-header">
-          <h3 class="modal-title" id="financeModalTitle">Add Financial Record</h3>
+          <h3 class="modal-title" id="financeModalTitle">FINANCE RECORD</h3>
           <button class="modal-close-btn" onclick="app.finance.closeModal()">&times;</button>
         </div>
-        <div class="modal-body" id="financeModalBody">
-          <!-- Dynamic form fields injected by JS depending on finance type -->
-        </div>
+        <div class="modal-body" id="financeModalBody"></div>
         <div class="modal-footer">
-          <button class="btn btn-outline" onclick="app.finance.closeModal()">Cancel</button>
-          <button id="saveFinanceItemBtn" class="btn btn-dark">Save Record</button>
+          <button class="btn btn-outline" onclick="app.finance.closeModal()">CANCEL</button>
+          <button id="saveFinanceItemBtn" class="btn btn-dark">SAVE RECORD</button>
         </div>
       </div>
     </div>
 
-    <!-- Modal 5: Add Habit Modal -->
+    <!-- Modal 5: Habit Modal -->
     <div id="habitModal" class="modal-backdrop">
       <div class="modal-card">
         <div class="modal-handle"></div>
         <div class="modal-header">
-          <h3 class="modal-title" id="habitModalTitle">Add Habit</h3>
+          <h3 class="modal-title" id="habitModalTitle">ADD HABIT</h3>
           <button class="modal-close-btn" onclick="app.habits.closeModal()">&times;</button>
         </div>
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Habit Name</label>
-            <input type="text" id="habitModalName" class="form-input" placeholder="e.g. Morning Meditation, 5km Run, Deep Work 2h, Read 20 pages">
+            <label class="form-label">HABIT NAME</label>
+            <input type="text" id="habitModalName" class="form-input" placeholder="e.g. Morning Meditation, Deep Work">
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label">Category</label>
+              <label class="form-label">CATEGORY</label>
               <select id="habitModalCategory" class="form-input">
-                <option value="Mind">Mind</option>
-                <option value="Body">Body</option>
-                <option value="Craft">Craft / Career</option>
-                <option value="Discipline">Discipline</option>
+                <option value="Mind">MIND</option>
+                <option value="Body">BODY</option>
+                <option value="Craft">CRAFT</option>
+                <option value="Discipline">DISCIPLINE</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Target Frequency</label>
+              <label class="form-label">FREQUENCY</label>
               <select id="habitModalFrequency" class="form-input">
-                <option value="daily">Every Day (7x / week)</option>
-                <option value="weekdays">Weekdays (Mon-Fri)</option>
-                <option value="3x">3 Times / Week</option>
+                <option value="daily">DAILY (7X)</option>
+                <option value="weekdays">WEEKDAYS</option>
+                <option value="3x">3X / WEEK</option>
               </select>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" onclick="app.habits.closeModal()">Cancel</button>
-          <button id="saveHabitBtn" class="btn btn-dark">Save Habit</button>
+          <button class="btn btn-outline" onclick="app.habits.closeModal()">CANCEL</button>
+          <button id="saveHabitBtn" class="btn btn-dark">SAVE HABIT</button>
         </div>
       </div>
     </div>
 
-    <!-- Modal 6: AI Financial Advisor Prompt Preview & Copy Modal -->
+    <!-- Modal 6: AI Financial Advisor Prompt Modal -->
     <div id="aiPromptModal" class="modal-backdrop">
       <div class="modal-card modal-lg">
         <div class="modal-handle"></div>
         <div class="modal-header">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 18px;">✨</span>
-            <h3 class="modal-title">AI Financial Advisor Prompt</h3>
-          </div>
+          <h3 class="modal-title">AI ADVISOR PROMPT</h3>
           <button class="modal-close-btn" onclick="app.finance.closePromptModal()">&times;</button>
         </div>
         <div class="modal-body">
           <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
-            This complete snapshot describes your exact financial status (bank balances, debt EMIs, credit cards, upcoming inflows, expenses, and due dates). Paste this prompt directly into <strong>ChatGPT</strong>, <strong>Claude</strong>, or <strong>Gemini</strong> to receive personalized financial planning advice.
+            Copy this portfolio snapshot into your AI assistant for cashflow and debt optimization advice.
           </p>
-          <textarea id="aiPromptModalTextarea" class="form-textarea font-mono" rows="13" readonly style="font-size: 11.5px; line-height: 1.5; background: var(--bg-surface-secondary);"></textarea>
+          <textarea id="aiPromptModalTextarea" class="form-textarea font-mono" rows="12" readonly style="font-size: 11.5px; line-height: 1.5;"></textarea>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" onclick="app.finance.closePromptModal()">Close</button>
+          <button class="btn btn-outline" onclick="app.finance.closePromptModal()">CLOSE</button>
           <button id="modalCopyPromptBtn" class="btn btn-dark" onclick="app.finance.copyFromModal()">
-            <span id="modalCopyBtnIcon">📋</span> <span id="modalCopyBtnText">Copy Prompt to Clipboard</span>
+            <span id="modalCopyBtnText">COPY PROMPT</span>
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 7: In-App Attachment Viewer & Zoomable Lightbox -->
+    <div id="attachmentViewerModal" class="modal-backdrop viewer-backdrop">
+      <div class="modal-card viewer-card">
+        <div class="modal-header viewer-header">
+          <div class="viewer-title-group">
+            <span class="doc-type-badge" id="viewerTypeBadge">FILE</span>
+            <h3 class="modal-title viewer-filename" id="viewerTitle">Attachment</h3>
+          </div>
+          <button class="btn btn-sm btn-danger viewer-close-btn" id="viewerCloseBtn" onclick="app.goals.closeViewer()">✕ EXIT</button>
+        </div>
+        <div class="modal-body viewer-body" id="viewerBody">
+          <!-- Dynamically populated: Zoomable Image, Text Reader, or Doc Launcher -->
+        </div>
+        <div class="modal-footer viewer-footer" id="viewerFooter">
+          <div class="viewer-zoom-controls" id="viewerZoomControls" style="display:none;">
+            <button type="button" class="btn btn-sm btn-outline" onclick="app.goals.zoomViewer(-0.25)">−</button>
+            <span class="viewer-zoom-label" id="viewerZoomLabel">100%</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="app.goals.zoomViewer(0.25)">+</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="app.goals.resetZoomViewer()">FIT</button>
+          </div>
+          <div class="viewer-action-btns">
+            <button type="button" class="btn btn-sm btn-outline" id="viewerDownloadBtn" onclick="app.goals.downloadCurrentViewed()">SAVE FILE</button>
+            <button type="button" class="btn btn-sm btn-dark" id="viewerOpenExternalBtn" onclick="app.goals.openExternalViewed()">OPEN IN APP</button>
+          </div>
         </div>
       </div>
     </div>
 
   </div>
 
-  <script src="app.js?v=3.0.0"></script>
+  <script src="app.js?v=4.0.0"></script>
 </body>
 </html>
