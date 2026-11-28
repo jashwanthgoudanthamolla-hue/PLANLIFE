@@ -724,7 +724,7 @@ class PlanLifeApp {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.state, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `planlife_backup_${this.getTodayDateKey()}.json`);
+      downloadAnchor.setAttribute("download", `pandalife_backup_${this.getTodayDateKey()}.json`);
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
@@ -757,7 +757,7 @@ class PlanLifeApp {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.state, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `planlife_backup_${this.getTodayDateKey()}.json`);
+      downloadAnchor.setAttribute("download", `pandalife_backup_${this.getTodayDateKey()}.json`);
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
